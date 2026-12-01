@@ -171,6 +171,12 @@ interface LibraryActions {
     fun presets()
     /** Local theme mode and accent (Amla pattern). */
     fun appearance()
+    /** The local Gear Locker from Amla. */
+    fun gear()
+    /** The local sound-event log from Amla. */
+    fun soundLog()
+    /** The optional phone-side effects screen from Amla. */
+    fun phoneEq()
     /** BACKUP: the whole library to one file, through the system save dialog. */
     fun backup()
     /** REPORT THIS DAC: the sheet for a USB audio device Equal does not support (the NEW DAC pill and card). */
@@ -520,6 +526,9 @@ fun LibraryScreen(
                         onBackup = { openId = null; actions.backup() },
                         onPresets = { openId = null; actions.presets() },
                         onAppearance = { openId = null; actions.appearance() },
+                        onGear = { openId = null; actions.gear() },
+                        onSoundLog = { openId = null; actions.soundLog() },
+                        onPhoneEq = { openId = null; actions.phoneEq() },
                         onAbout = { openId = null; actions.licences() },
                     )
                 }
@@ -575,7 +584,7 @@ private fun FootButtonRow(text: String, tag: String, onClick: () -> Unit) {
  * like FILTER on the DAC page, rows like those of the DAC page - and under it the ABOUT line.
  */
 @Composable
-private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onAbout: () -> Unit) {
+private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onGear: () -> Unit, onSoundLog: () -> Unit, onPhoneEq: () -> Unit, onAbout: () -> Unit) {
     val c = pal
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = Grid.GROUP).lift(BLOCK, Lift.CARD).background(c.surface, BLOCK).testTag("library_foot")) {
@@ -586,6 +595,12 @@ private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Un
             FootButtonRow(stringResource(R.string.library_presets), "library_presets", onPresets)
             FootHairline()
             FootButtonRow(stringResource(R.string.appearance_title), "appearance", onAppearance)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.gear_title), "gear_locker", onGear)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.soundlog_title), "sound_log", onSoundLog)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.phoneeq_title), "phone_eq", onPhoneEq)
             FootHairline()
             UsbAttachRow(optionW)
             FootHairline()

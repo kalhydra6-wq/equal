@@ -353,6 +353,27 @@
     <string name="appearance_mode_detail">Re-applies on the next frame</string>
     <string name="appearance_accent">ACCENT</string>
     <string name="appearance_reset">RESET TO DEFAULT</string>
+    <!-- Local gear locker and sound-event log, ported from Amla on the amla-full-port branch -->
+    <string name="gear_title">GEAR LOCKER</string>
+    <string name="gear_add">ADD GEAR</string>
+    <string name="gear_edit">EDIT GEAR</string>
+    <string name="gear_name">Name</string>
+    <string name="gear_type">Type</string>
+    <string name="gear_notes">Notes</string>
+    <string name="gear_photo">ADD PHOTO</string>
+    <string name="soundlog_title">SOUND LOG</string>
+    <string name="soundlog_by_device">Device kinds</string>
+    <string name="soundlog_by_app">Apps</string>
+    <string name="soundlog_by_hour">Hours</string>
+    <string name="soundlog_delete">DELETE ALL EVENTS</string>
+    <string name="soundlog_delete_question">Delete the local sound log?</string>
+    <!-- Optional phone-side effects from Amla (branch only), separate from writing EQ into a USB DAC -->
+    <string name="phoneeq_title">PHONE EQ</string>
+    <string name="phoneeq_output">Output</string>
+    <string name="phoneeq_enabled">Master switch</string>
+    <string name="phoneeq_bass">Bass boost</string>
+    <string name="phoneeq_virtual">Virtualizer</string>
+    <string name="phoneeq_loudness">Loudness</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

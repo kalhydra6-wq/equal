@@ -14,6 +14,8 @@ Equal is an offline Android app. It collects no personal data and sends nothing 
   for exporting profiles; they remain readable through a connected computer while the app is installed.
   Existing copies are not deleted by this policy. Uninstalling the app normally deletes app-specific data,
   including those local copies.
+- **Optional phone EQ (only on the `amla-full-port` branch).** A separate, opt-in screen can attach to Android's global audio effects (equalizer, bass boost, virtualizer, loudness, reverb) to change the sound of the phone itself. It uses no microphone or audio recording, stores no audio, and never sends anything; switching it off releases the effects. This is in addition to, and independent of, Equal's USB DAC write path.
+- **Gear Locker and sound log (only on the `amla-full-port` branch).** Gear items, optional photos and a small log of EQ changes are kept in the app's private storage and can be deleted in the app. No audio or song titles are stored.
 - **USB.** The app talks only to the supported USB DAC you plug in, and only after you allow access in
   Android's USB permission dialog. It reads the DAC's EQ settings and writes new ones when you ask it to.
 - **DAC factory reset.** Before a factory reset, Equal saves a copy of the DAC's USER slots, their names and its

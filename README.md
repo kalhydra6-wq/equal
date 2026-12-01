@@ -4,6 +4,8 @@
 
 Equal is a rebranded fork of [Contour](https://github.com/Chronosauros/contour) by Chronosaur. It also carries a few ideas from [Amla](https://github.com/kalhydra6-wq/Amla): local-only crash diagnostics, a 18-curve preset picker, appearance settings (forced dark, AMOLED and accents) and a manual release workflow. Equal still does not process phone audio and has no internet permission.
 
+**Branch `amla-full-port` only:** this branch additionally ports the pieces that were intentionally left out of `main` - pure EQ/spectrum math, the Gear Locker and local sound log, and an opt-in phone-side effects screen with output-device awareness (all adapted from Amla, MIT). It still has no internet permission; the phone EQ is a separate path from writing EQ into a USB DAC. The Android `audiofx` effects used here are device-dependent and are not covered by Equal's DAC hardware verification.
+
 **An on-the-go EQ manager for USB DACs from CrinEar, FiiO, SnowSky, TRN, Moondrop, Kiwi Ears, JCally, Tanchjim and EPZ.** Keep all your EQ profiles on your phone, plug the
 DAC in, pick one and send it. Plug in, send, unplug - that is the whole routine. On DACs with their own settings, a DAC page changes those from the phone too.
 

@@ -354,6 +354,27 @@
     <string name="appearance_mode_detail">下一帧立即生效</string>
     <string name="appearance_accent">强调色</string>
     <string name="appearance_reset">恢复默认</string>
+    <!-- 本地器材柜与声音事件记录，从 Amla 移植 -->
+    <string name="gear_title">器材柜</string>
+    <string name="gear_add">添加器材</string>
+    <string name="gear_edit">编辑器材</string>
+    <string name="gear_name">名称</string>
+    <string name="gear_type">类型</string>
+    <string name="gear_notes">备注</string>
+    <string name="gear_photo">添加照片</string>
+    <string name="soundlog_title">声音记录</string>
+    <string name="soundlog_by_device">设备类型</string>
+    <string name="soundlog_by_app">应用</string>
+    <string name="soundlog_by_hour">小时</string>
+    <string name="soundlog_delete">删除全部记录</string>
+    <string name="soundlog_delete_question">删除本地声音记录？</string>
+    <!-- 可选的手机端音效（仅此分支），与向 USB DAC 写入 EQ 相互独立 -->
+    <string name="phoneeq_title">手机 EQ</string>
+    <string name="phoneeq_output">输出设备</string>
+    <string name="phoneeq_enabled">总开关</string>
+    <string name="phoneeq_bass">低音增强</string>
+    <string name="phoneeq_virtual">环绕声</string>
+    <string name="phoneeq_loudness">响度补偿</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

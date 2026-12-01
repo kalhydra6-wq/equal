@@ -198,6 +198,12 @@ fun EqualApp(
         var sheet by remember { mutableStateOf<Sheet?>(null) }
         var service by remember { mutableStateOf(false) }
         var licences by remember { mutableStateOf(false) }
+        var gear by remember { mutableStateOf(false) }
+        var soundLog by remember { mutableStateOf(false) }
+        var phoneEq by remember { mutableStateOf(false) }
+        val extrasStore = remember { com.equal.model.ExtrasStore(context.applicationContext.filesDir) }
+        val phoneEngine = remember { com.equal.audio.PhoneAudioEngine() }
+        val phoneDetector = remember { com.equal.audio.AudioDeviceDetector(context.applicationContext) }
         var confirmSync by remember { mutableStateOf(false) }
         var archiveOpen by remember { mutableStateOf(prefs.getBoolean("archiveOpen", false)) }
         // REORDER PROFILES (owner 16.11.2026): the library's cards come apart, the page bar becomes DONE, the pager stands still
@@ -355,6 +361,9 @@ fun EqualApp(
                 // Picking a preset only creates a local profile; nothing is written to a DAC before HOLD TO SEND.
                 override fun presets() { sender.leaveAb { sheet = Sheet.Presets } }
                 override fun appearance() { sheet = Sheet.Appearance }
+                override fun gear() { gear = true }
+                override fun soundLog() { soundLog = true }
+                override fun phoneEq() { phoneEq = true }
                 // BACKUP never touches the DAC (no leaveAb: it may write to it); it only asks the system for a file
                 override fun backup() { onBackup() }
                 // REPORT THIS DAC reads the bus and writes nothing to a DAC (no leaveAb)
@@ -464,6 +473,9 @@ fun EqualApp(
             }
             if (service) DebugScreen(device) { service = false }
             if (licences) LicencesScreen { licences = false }
+            if (gear) GearLockerScreen(extrasStore) { gear = false }
+            if (soundLog) SoundLogScreen(extrasStore) { soundLog = false }
+            if (phoneEq) PhoneEqScreen(phoneEngine, phoneDetector) { phoneEq = false }
         }
 
         if (confirmSync) {
