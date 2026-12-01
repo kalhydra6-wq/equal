@@ -388,6 +388,20 @@
     <string name="player_bypass">Bypass native DSP</string>
     <string name="player_presets">Apply a preset</string>
     <string name="player_gain">Limiter: %1$.1f dB</string>
+    <!-- Local DSP diagnostics and capture (branch only) -->
+    <string name="diag_title">DIAGNOSTICS</string>
+    <string name="diag_start_test">START TONE</string>
+    <string name="diag_stop_test">STOP TONE</string>
+    <string name="diag_start_noise">START NOISE</string>
+    <string name="diag_stop_noise">STOP NOISE</string>
+    <string name="diag_lufs">Rough level: %1$.1f LU (estimated)</string>
+    <string name="diag_sessions">Audio sessions</string>
+    <string name="diag_capture_start">CAPTURE AUDIO</string>
+    <string name="diag_capture_stop">STOP CAPTURE</string>
+    <string name="capture_channel">Playback analysis</string>
+    <string name="capture_notification_title">Equal is analysing playback</string>
+    <string name="capture_notification_text">No audio is recorded or sent.</string>
+    <string name="widget_description">Toggle the Equal phone EQ and switch presets</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

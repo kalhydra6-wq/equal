@@ -203,6 +203,7 @@ fun EqualApp(
         var phoneEq by remember { mutableStateOf(false) }
         var visual by remember { mutableStateOf(false) }
         var player by remember { mutableStateOf(false) }
+        var diagnostics by remember { mutableStateOf(false) }
         val extrasStore = remember { com.equal.model.ExtrasStore(context.applicationContext.filesDir) }
         val phoneEngine = remember { com.equal.audio.PhoneAudioEngine() }
         val phoneDetector = remember { com.equal.audio.AudioDeviceDetector(context.applicationContext) }
@@ -369,6 +370,7 @@ fun EqualApp(
                 override fun phoneEq() { phoneEq = true }
                 override fun visual() { visual = true }
                 override fun player() { player = true }
+                override fun diagnostics() { diagnostics = true }
                 // BACKUP never touches the DAC (no leaveAb: it may write to it); it only asks the system for a file
                 override fun backup() { onBackup() }
                 // REPORT THIS DAC reads the bus and writes nothing to a DAC (no leaveAb)
@@ -483,6 +485,7 @@ fun EqualApp(
             if (phoneEq) PhoneEqScreen(phoneEngine, phoneDetector) { phoneEq = false }
             if (visual) VisualizerScreen(phoneVisualizer) { visual = false }
             if (player) PlayerScreen { player = false }
+            if (diagnostics) DiagnosticsScreen { diagnostics = false }
         }
 
         if (confirmSync) {

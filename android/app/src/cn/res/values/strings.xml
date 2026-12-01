@@ -389,6 +389,20 @@
     <string name="player_bypass">旁通原生 DSP</string>
     <string name="player_presets">套用预设</string>
     <string name="player_gain">限幅器：%1$.1f dB</string>
+    <!-- 本地 DSP 诊断与采集（仅此分支） -->
+    <string name="diag_title">诊断</string>
+    <string name="diag_start_test">播放测试音</string>
+    <string name="diag_stop_test">停止测试音</string>
+    <string name="diag_start_noise">播放噪声</string>
+    <string name="diag_stop_noise">停止噪声</string>
+    <string name="diag_lufs">大致电平：%1$.1f LU（估算）</string>
+    <string name="diag_sessions">音频会话</string>
+    <string name="diag_capture_start">采集音频</string>
+    <string name="diag_capture_stop">停止采集</string>
+    <string name="capture_channel">播放分析</string>
+    <string name="capture_notification_title">Equal 正在分析播放</string>
+    <string name="capture_notification_text">不会录制或发送任何音频。</string>
+    <string name="widget_description">切换 Equal 手机 EQ 与预设</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>
