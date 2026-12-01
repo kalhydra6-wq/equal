@@ -36,9 +36,9 @@ fi
 flags=()
 if [[ -n "${EQUAL_BUILD_ROOT:-}" ]]; then
   flags+=(--project-cache-dir "$EQUAL_BUILD_ROOT/project-cache"
-          -Pcontour.buildRoot="$EQUAL_BUILD_ROOT"
+          -Pequal.buildRoot="$EQUAL_BUILD_ROOT"
           -Pkotlin.project.persistent.dir="$EQUAL_BUILD_ROOT/kotlin-persistent")
 fi
-[[ -n "${EQUAL_SIGNING:-}" ]] && flags+=(-Pcontour.signing="$EQUAL_SIGNING")
+[[ -n "${EQUAL_SIGNING:-}" ]] && flags+=(-Pequal.signing="$EQUAL_SIGNING")
 # no exec: the EXIT trap must run to put local.properties back
 ./gradlew "${flags[@]}" "$@"

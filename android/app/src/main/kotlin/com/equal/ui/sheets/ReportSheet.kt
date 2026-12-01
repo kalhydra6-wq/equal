@@ -127,7 +127,7 @@ fun ReportSheet(dac: UnknownDac, onDone: () -> Unit, onToast: (UiText) -> Unit) 
                 }
             }
             ReportRow(stringResource(R.string.report_row_phone), phone, "report_phone")
-            ReportRow(stringResource(R.string.report_row_contour), env.app, "report_contour")
+            ReportRow(stringResource(R.string.report_row_equal), env.app, "report_equal")
         }
         Text(stringResource(R.string.report_helper), style = Type.label, color = c.textDim)
         // SEND REPORT: the light button of the sheet (the last action behind a swipe in the Library is the same: the text colour as the fill)

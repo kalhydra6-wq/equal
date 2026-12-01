@@ -151,7 +151,7 @@
     <string name="report_row_usb_name">USB NAME</string>
     <string name="report_row_eq_control">EQ CONTROL</string>
     <string name="report_row_phone">PHONE</string>
-    <string name="report_row_contour">EQUAL</string>
+    <string name="report_row_equal">EQUAL</string>
     <!-- Words of the EQ CONTROL row. The report itself always carries the English words; %1$d = the largest interrupt report of the device, in bytes -->
     <string name="report_eq_hid_reports">HID · %1$d-byte reports</string>
     <string name="report_eq_hid">HID</string>

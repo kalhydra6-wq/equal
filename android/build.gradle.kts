@@ -7,5 +7,5 @@ plugins {
 }
 
 // Optional: move every build directory off the repo (the repo sits on a slow 9p mount in WSL).
-// wsl-build.sh passes -Pcontour.buildRoot; without it, builds land in <module>/build as usual.
+// wsl-build.sh passes -Pequal.buildRoot; without it, builds land in <module>/build as usual.
 providers.gradleProperty("equal.buildRoot").orNull?.let { layout.buildDirectory.set(file("$it/root")) }

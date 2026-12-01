@@ -8,17 +8,17 @@ plugins {
 
 providers.gradleProperty("equal.buildRoot").orNull?.let { layout.buildDirectory.set(file("$it/app")) }
 
-// Review tool, NOT a release: -Pcontour.cnPreview=true turns the "perf" build into a preview of the Chinese edition with the simulated DAC (`--es simulate`), for screenshots without hardware:
+// Review tool, NOT a release: -Pequal.cnPreview=true turns the "perf" build into a preview of the Chinese edition with the simulated DAC (`--es simulate`), for screenshots without hardware:
 // the words of src/cn/res replace the English ones (perf gets that folder as resources), the package is com.equal.cn.perf (it must end in ".perf": MainActivity.reviewBuild
 // looks at the suffix) and the launcher name is "Equal CN Private". Without the property perf is exactly what it always was. Build it in its own build root, never beside the release:
-//   mac-build.sh <android dir> equal-cn-preview :app:assemblePerf -Pcontour.cnPreview=true
+//   mac-build.sh <android dir> equal-cn-preview :app:assemblePerf -Pequal.cnPreview=true
 val cnPreview = providers.gradleProperty("equal.cnPreview").orNull == "true"
 
 // The Chinese edition's own fix number on top of the stable version: a fix of the cn edition alone (translation, a cn-only bug) ships as
 // versionCode = stable x 100 + CN_FIX and versionName <stable>-cn.<CN_FIX>; back to 0 with every new stable version.
 val CN_FIX = 0
 
-// Release signing, maintainer only: -Pcontour.signing=<file.properties> with storeFile (relative to that file),
+// Release signing, maintainer only: -Pequal.signing=<file.properties> with storeFile (relative to that file),
 // storePassword, keyAlias and keyPassword. Without it the release APK comes out unsigned - sign it with your own key.
 val signingFile = providers.gradleProperty("equal.signing").orNull?.let { file(it) }
 val signing = signingFile?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }

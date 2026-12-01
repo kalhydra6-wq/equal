@@ -47,5 +47,5 @@ val usbFilterTask = project(":app").tasks.named("generateUsbDeviceFilter")
 tasks.withType<Test>().configureEach {
     inputs.files(usbFilterTask).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("usbDeviceFilter")
     val filterDir = usbFilterTask.map { it.outputs.files.singleFile }
-    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dcontour.usbFilterXml=" + filterDir.get().resolve("xml/device_filter.xml").absolutePath) })
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dequal.usbFilterXml=" + filterDir.get().resolve("xml/device_filter.xml").absolutePath) })
 }
