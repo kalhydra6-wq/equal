@@ -28,6 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      EQUAL_STORE_PASSWORD: ${{ secrets.EQUAL_STORE_PASSWORD }}
+      EQUAL_KEY_PASSWORD: ${{ secrets.EQUAL_KEY_PASSWORD }}
+      EQUAL_KEY_ALIAS: ${{ secrets.EQUAL_KEY_ALIAS }}
       TAG: ${{ inputs.tag }}
       RELEASE_TITLE: ${{ inputs.title }}
       PRERELEASE: ${{ inputs.prerelease }}

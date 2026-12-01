@@ -448,6 +448,8 @@ takes it from there.
 
 Requirements: JDK 21 and the Android SDK (platform 37.2, build-tools 36 or newer).
 
+**Signing keys (this branch):** `android/app/debug.jks` is the checked-in debug key (`androiddebugkey` / `android`), so debug builds are reproducible. `android/app/equal-release.jks` is the release key; its store/key passwords and alias are GitHub Secrets (`EQUAL_STORE_PASSWORD`, `EQUAL_KEY_PASSWORD`, `EQUAL_KEY_ALIAS`) and are never in the repo. CI signs the release APK with them. A maintainer can still override with `-Pequal.signing=<file.properties>`; without the secrets the release APK is unsigned. Treat the release keystore as the app's identity: keep its passwords secret and back it up.
+
 ```
 cd android
 ./gradlew :core:test            # protocol and codec parity test

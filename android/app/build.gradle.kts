@@ -22,6 +22,13 @@ val CN_FIX = 0
 // storePassword, keyAlias and keyPassword. Without it the release APK comes out unsigned - sign it with your own key.
 val signingFile = providers.gradleProperty("equal.signing").orNull?.let { file(it) }
 val signing = signingFile?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+// Project keys checked into android/app/ (see .gitignore). The release passwords are GitHub Secrets, never in the repo;
+// a maintainer can still override with -Pequal.signing=<file.properties>. Without the secrets the release APK is unsigned.
+val debugStore = file("debug.jks")
+val releaseStore = file("equal-release.jks")
+val envStorePassword = providers.environmentVariable("EQUAL_STORE_PASSWORD").orNull
+val envKeyPassword = providers.environmentVariable("EQUAL_KEY_PASSWORD").orNull
+val envKeyAlias = providers.environmentVariable("EQUAL_KEY_ALIAS").orNull
 
 android {
     namespace = "com.equal"
@@ -39,12 +46,26 @@ android {
     }
 
     signingConfigs {
+        // Reproducible debug key in the repo, so every checkout gets the same debug-signed APK.
+        getByName("debug") {
+            storeFile = debugStore
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (signingFile != null && signing != null) {
             create("release") {
                 storeFile = signingFile.parentFile.resolve(signing.getProperty("storeFile"))
                 storePassword = signing.getProperty("storePassword")
                 keyAlias = signing.getProperty("keyAlias")
                 keyPassword = signing.getProperty("keyPassword")
+            }
+        } else if (releaseStore.isFile && envStorePassword != null && envKeyPassword != null) {
+            create("release") {
+                storeFile = releaseStore
+                storePassword = envStorePassword
+                keyAlias = envKeyAlias ?: "equal"
+                keyPassword = envKeyPassword
             }
         }
     }
