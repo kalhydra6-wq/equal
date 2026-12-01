@@ -338,6 +338,11 @@
     <string name="library_reorder_profiles">REORDER PROFILES</string>
     <!-- The two rows under REORDER PROFILES: the whole library to one file, and back from such a file (not SAVE ALL: that saves every profile's EQ as its SAVED version) -->
     <string name="library_backup">BACKUP</string>
+    <!-- General starting curves from Amla (the picker under BACKUP) -->
+    <string name="library_presets">PRESETS</string>
+    <string name="presets_title">START FROM A PRESET</string>
+    <string name="presets_detail">Creates a new profile with five PEAK bands. Nothing is sent to the DAC until HOLD TO SEND.</string>
+    <string name="presets_bands">%1$d PEAK bands · preamp %2$d dB</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

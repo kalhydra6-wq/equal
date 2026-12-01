@@ -60,7 +60,9 @@ Other:
 
 Amla, https://github.com/kalhydra6-wq/Amla, an Android EQ app by kalhydra6-wq, is licensed under the MIT License.
 The local-only crash diagnostics in `android/app/src/main/kotlin/com/equal/CrashLog.kt` and its ABOUT card were
-adapted from Amla's `CrashLogger.kt` and `AboutScreen.kt`; no audio-code was taken (Equal still does not process audio).
+adapted from Amla's `CrashLogger.kt` and `AboutScreen.kt`, and the five-point preset curves in
+`android/core/src/main/kotlin/com/equal/core/Presets.kt` come from Amla's `EqualizerProfile.Preset` shapes (turned
+into parametric PEAK bands here). No audio-effects code was taken (Equal still does not process audio).
 
     MIT License
 

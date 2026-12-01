@@ -76,6 +76,7 @@ import com.equal.core.BuildChannel
 import com.equal.core.Proven
 import com.equal.core.DacImport
 import com.equal.core.ImportedEq
+import com.equal.core.Presets
 import com.equal.core.native.FiioReset
 import com.equal.core.native.WalkPlayReset
 import com.equal.model.AppModel
@@ -119,6 +120,8 @@ sealed interface Sheet {
     data class Value(val param: Param) : Sheet
     data class BandActions(val index: Int) : Sheet
     data class SendFailure(val reason: UiText?) : Sheet
+    /** General starting curves from Amla ([Presets]); adding one creates a new profile. */
+    data object Presets : Sheet
     /** REPORT THIS DAC: a USB audio device Equal does not support ([ReportSheet]). */
     data class Report(val dac: com.equal.usb.UnknownDac) : Sheet
 }
@@ -462,6 +465,29 @@ fun NewProfileSheet(model: AppModel, device: DeviceController, editor: DacEditor
             // The profile the DAC content already has in the library opens; a new one only when there is none.
             if (dacImport is DacImport.Ready) editor.openFromDac()
             onDone()
+        }
+    }
+}
+
+/**
+ * General starting curves from Amla (MIT): picking one creates a new profile and opens it on the EQ page. The curves
+ * are five PEAK bands, so they fit even a DAC that takes only five bands, and they are only ever written on HOLD TO SEND.
+ */
+@Composable
+fun PresetsSheet(model: AppModel, onDone: () -> Unit) {
+    SheetFrame(onDone) {
+        SheetTitle(stringResource(R.string.presets_title))
+        Text(stringResource(R.string.presets_detail), style = MaterialTheme.typography.bodySmall)
+        Presets.all.forEach { p ->
+            Option(
+                p.label,
+                stringResource(R.string.presets_bands, Presets.frequencies.size, p.preampDb.toInt()),
+                true,
+                "preset_${p.key.lowercase()}",
+            ) {
+                model.create(Presets.bands(p), p.preampDb, name = p.label)
+                onDone()
+            }
         }
     }
 }

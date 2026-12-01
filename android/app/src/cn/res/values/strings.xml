@@ -339,6 +339,11 @@
     <string name="library_reorder_profiles">调整配置顺序</string>
     <!-- The two rows under REORDER PROFILES: the whole library to one file, and back from such a file (not SAVE ALL: that saves every profile's EQ as its SAVED version) -->
     <string name="library_backup">备份配置库</string>
+    <!-- 沿用 Amla 的通用起始曲线（“备份配置库”下方的选择器） -->
+    <string name="library_presets">预设</string>
+    <string name="presets_title">从预设开始</string>
+    <string name="presets_detail">新建包含 5 个 PEAK 频段的配置。只有长按“发送”才会写入 DAC。</string>
+    <string name="presets_bands">%1$d 个 PEAK 频段 · 前置增益 %2$d dB</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

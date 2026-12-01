@@ -103,6 +103,7 @@ import com.equal.ui.sheets.BandSheet
 import com.equal.ui.sheets.EditSheet
 import com.equal.ui.sheets.FactoryResetSheet
 import com.equal.ui.sheets.NewProfileSheet
+import com.equal.ui.sheets.PresetsSheet
 import com.equal.ui.sheets.ReportSheet
 import com.equal.ui.sheets.SendFailureSheet
 import com.equal.ui.sheets.Sheet
@@ -347,6 +348,8 @@ fun EqualApp(
                 }
                 override fun service() { if (Proven.channel == BuildChannel.PERF) sender.leaveAb { service = true } } // the service screen is a review tool: a release has no long-press
                 override fun licences() { sender.leaveAb { licences = true } }
+                // Picking a preset only creates a local profile; nothing is written to a DAC before HOLD TO SEND.
+                override fun presets() { sender.leaveAb { sheet = Sheet.Presets } }
                 // BACKUP never touches the DAC (no leaveAb: it may write to it); it only asks the system for a file
                 override fun backup() { onBackup() }
                 // REPORT THIS DAC reads the bus and writes nothing to a DAC (no leaveAb)
@@ -506,6 +509,7 @@ fun EqualApp(
             is Sheet.Value -> ValueSheet(model, s.param, close)
             is Sheet.BandActions -> BandSheet(model, s.index, close)
             is Sheet.SendFailure -> SendFailureSheet(s.reason, close)
+            Sheet.Presets -> PresetsSheet(model, close)
             is Sheet.Report -> ReportSheet(s.dac, close) { toast(it) }
             null -> Unit
         }

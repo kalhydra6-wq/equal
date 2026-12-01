@@ -167,6 +167,8 @@ interface LibraryActions {
     fun delete(p: Profile)
     fun service()
     fun licences()
+    /** General starting curves from Amla: the preset picker sheet. */
+    fun presets()
     /** BACKUP: the whole library to one file, through the system save dialog. */
     fun backup()
     /** REPORT THIS DAC: the sheet for a USB audio device Equal does not support (the NEW DAC pill and card). */
@@ -510,7 +512,13 @@ fun LibraryScreen(
                 // The bottom (owner 26.11.2026): REORDER PROFILES, BACKUP, the two settings and ABOUT on the app's grid - every row 64 dp, every control 48 dp with 8 dp of air.
                 // Away while the cards are apart.
                 AnimatedVisibility(!reorder, enter = fadeIn(tween(220)), exit = fadeOut(tween(220))) {
-                    LibraryBottom(optionW, onReorder = { openId = null; onReorder(true) }, onBackup = { openId = null; actions.backup() }, onAbout = { openId = null; actions.licences() })
+                    LibraryBottom(
+                        optionW,
+                        onReorder = { openId = null; onReorder(true) },
+                        onBackup = { openId = null; actions.backup() },
+                        onPresets = { openId = null; actions.presets() },
+                        onAbout = { openId = null; actions.licences() },
+                    )
                 }
             }
         }
@@ -564,13 +572,15 @@ private fun FootButtonRow(text: String, tag: String, onClick: () -> Unit) {
  * like FILTER on the DAC page, rows like those of the DAC page - and under it the ABOUT line.
  */
 @Composable
-private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onAbout: () -> Unit) {
+private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAbout: () -> Unit) {
     val c = pal
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = Grid.GROUP).lift(BLOCK, Lift.CARD).background(c.surface, BLOCK).testTag("library_foot")) {
             ReorderRow(onReorder)
             FootHairline()
             FootButtonRow(stringResource(R.string.library_backup), "library_backup", onBackup)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.library_presets), "library_presets", onPresets)
             FootHairline()
             UsbAttachRow(optionW)
             FootHairline()
