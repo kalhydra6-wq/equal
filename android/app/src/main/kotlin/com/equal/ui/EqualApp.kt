@@ -80,6 +80,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.equal.CrashLog
 import com.equal.core.Profile
 import com.equal.model.AppModel
 import com.equal.model.DacEditor
@@ -205,6 +206,20 @@ fun EqualApp(
             if (sheetRequest != null) {
                 sender.leaveAb { sheet = sheetRequest }
                 onSheetRequestTaken()
+            }
+        }
+        // Local crash breadcrumbs: page names only, never a profile name or device data (Amla pattern).
+        LaunchedEffect(Unit) { CrashLog.event("app started") }
+        LaunchedEffect(pager) {
+            snapshotFlow { pager.currentPage }.collect { index ->
+                CrashLog.setScreen(
+                    when (pagesNow.value.getOrNull(index)) {
+                        Page.DAC -> "DAC"
+                        Page.TUNE -> "EQ"
+                        Page.LIBRARY -> "Library"
+                        else -> "Unknown"
+                    },
+                )
             }
         }
         // Page requests from the model (tap on a row, a new profile) and the review hooks. Clearing the request

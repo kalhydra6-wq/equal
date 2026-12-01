@@ -15,19 +15,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.equal.CrashLog
 import com.equal.R
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,6 +120,43 @@ fun LicencesScreen(onClose: () -> Unit) {
                         },
                         contentAlignment = AbsoluteAlignment.CenterLeft, // with the English text around it
                     ) { Text(stringResource(R.string.privacy_url_label), style = Type.segment, color = pal.accent) }
+                }
+                // Local-only crash report (Amla pattern): written to private storage on an unexpected exit, shown here, never sent.
+                item {
+                    val clipboard = LocalClipboardManager.current
+                    var report by remember { mutableStateOf(CrashLog.read(context)) }
+                    var copied by remember { mutableStateOf(false) }
+                    var confirmDelete by remember { mutableStateOf(false) }
+                    HorizontalDivider()
+                    Text(stringResource(R.string.crash_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+                    if (report == null) {
+                        Text(stringResource(R.string.crash_empty), style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth())
+                    } else {
+                        val text = report!!.take(3000).trim()
+                        Text(text, fontFamily = FontFamily.Monospace, fontSize = 10.sp, lineHeight = 13.sp, modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(Grid.GAP)) {
+                            TextButton(onClick = {
+                                clipboard.setText(AnnotatedString(text))
+                                copied = true
+                            }) { Text(stringResource(R.string.crash_copy), style = Type.segment, color = pal.accent) }
+                            TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.library_action_delete), style = Type.segment, color = pal.accent) }
+                        }
+                        if (copied) Text(stringResource(R.string.crash_copied), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (confirmDelete) {
+                        AlertDialog(
+                            onDismissRequest = { confirmDelete = false },
+                            text = { Text(stringResource(R.string.crash_delete_question)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    CrashLog.clear(context)
+                                    report = null
+                                    confirmDelete = false
+                                }) { Text(stringResource(R.string.library_action_delete)) }
+                            },
+                            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
+                        )
+                    }
                 }
                 item { HorizontalDivider() }
                 files.forEach { (name, text) ->

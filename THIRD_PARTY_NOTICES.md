@@ -58,6 +58,32 @@ Other:
 
 ## 2. Code and knowledge Equal builds on
 
+Amla, https://github.com/kalhydra6-wq/Amla, an Android EQ app by kalhydra6-wq, is licensed under the MIT License.
+The local-only crash diagnostics in `android/app/src/main/kotlin/com/equal/CrashLog.kt` and its ABOUT card were
+adapted from Amla's `CrashLogger.kt` and `AboutScreen.kt`; no audio-code was taken (Equal still does not process audio).
+
+    MIT License
+
+    Copyright (c) 2026 kalhydra6-wq
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
 devicePEQ, https://github.com/jeromeof/devicePEQ, commit 0617f382e76629792a5933e6933e4b396a756a93.
 The WalkPlay HID PEQ protocol and the biquad coefficient maths in
 `android/core/src/main/kotlin/com/equal/core/WalkPlay.kt` and `research/protocol/walkplay.py`

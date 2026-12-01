@@ -371,6 +371,12 @@
     <string name="source_code_url" translatable="false">https://github.com/kalhydra6-wq/equal</string>
     <string name="privacy_url" translatable="false">https://contoureq.app/privacy/</string>
     <string name="privacy_url_label" translatable="false">contoureq.app/privacy</string>
+    <!-- A crash report written only to private phone storage (Amla pattern); shown here so the person can copy it, never sent -->
+    <string name="crash_title">LAST CRASH</string>
+    <string name="crash_empty">No crash recorded on this phone.</string>
+    <string name="crash_copy">COPY</string>
+    <string name="crash_copied">COPIED TO CLIPBOARD</string>
+    <string name="crash_delete_question">Delete the crash report from this phone?</string>
 
     <!-- DAC Settings page. The names of the settings and of their options come from the device records and stay as the records have them -->
     <string name="dac_settings_header">DAC SETTINGS</string>

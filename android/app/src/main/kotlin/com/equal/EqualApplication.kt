@@ -11,6 +11,9 @@ import com.equal.core.Proven
 class EqualApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Local-only diagnostics (Amla pattern): a report is written to private storage on an unexpected exit;
+        // nothing is sent, and the previous handler still ends the app normally.
+        CrashLog.install(applicationContext)
         Proven.channel = Proven.channelFor(BuildConfig.BUILD_TYPE)
     }
 }
