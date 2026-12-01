@@ -8,6 +8,9 @@
 
     <!-- Haptics composes vibration primitives through Vibrator; without this every tick throws SecurityException. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- amla-full-port only: the opt-in live spectrum and phone-side effects need these; never used on main -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
         android:name=".EqualApplication"

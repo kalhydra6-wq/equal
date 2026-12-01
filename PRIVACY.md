@@ -5,7 +5,7 @@ Last updated: 30 November 2026
 Equal is an offline Android app. It collects no personal data and sends nothing anywhere.
 
 - **No internet.** The app does not request the internet permission, so it cannot send or receive data over
-  a network.
+  a network. (On the `amla-full-port` branch the optional live spectrum asks for RECORD_AUDIO and MODIFY_AUDIO_SETTINGS; Visualizer returns only low-quality FFT data for display, and nothing is recorded or stored.)
 - **No analytics, ads, accounts or network crash reporting.** None of these are built in. If the app exits unexpectedly, it may write a short crash report (time, app/Android version, the page shown, the exception and a few navigation breadcrumbs) to its private storage. It is only shown under ABOUT, PRIVACY & LICENCES so you can copy or delete it; Equal never sends it anywhere.
 - **Your profiles stay on your phone.** EQ profiles and settings are stored in the app's private storage.
   App data is excluded from Android cloud backup and device-to-device transfer. Equal also makes local

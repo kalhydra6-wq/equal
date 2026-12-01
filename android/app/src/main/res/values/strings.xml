@@ -374,6 +374,11 @@
     <string name="phoneeq_bass">Bass boost</string>
     <string name="phoneeq_virtual">Virtualizer</string>
     <string name="phoneeq_loudness">Loudness</string>
+    <string name="visual_title">LIVE SPECTRUM</string>
+    <string name="visual_detail">Seven bands from Android's Visualizer. It asks for RECORD_AUDIO once; no audio is recorded or stored.</string>
+    <string name="visual_start">START</string>
+    <string name="visual_stop">STOP</string>
+    <string name="visual_db">Sub band: %1$d dB</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

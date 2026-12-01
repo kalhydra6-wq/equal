@@ -375,6 +375,11 @@
     <string name="phoneeq_bass">低音增强</string>
     <string name="phoneeq_virtual">环绕声</string>
     <string name="phoneeq_loudness">响度补偿</string>
+    <string name="visual_title">实时频谱</string>
+    <string name="visual_detail">来自 Android Visualizer 的 7 个频段。会请求一次录音权限，但不录制或保存任何音频。</string>
+    <string name="visual_start">开始</string>
+    <string name="visual_stop">停止</string>
+    <string name="visual_db">低频段：%1$d dB</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>
