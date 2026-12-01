@@ -1,0 +1,576 @@
+package com.equal.ui.dac
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import android.content.Context
+import com.equal.R
+import com.equal.ui.CoreText
+import com.equal.ui.UiText
+import com.equal.ui.asString
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.equal.core.BuildChannel
+import com.equal.core.Proven
+import com.equal.core.native.DacSetting
+import com.equal.core.native.SettingKind
+import com.equal.core.native.SettingWriteOutcome
+import com.equal.core.native.VolumeTrim
+import com.equal.ui.Grid
+import com.equal.ui.Lift
+import com.equal.ui.Radii
+import com.equal.ui.Type
+import com.equal.ui.kit.DacFeel
+import com.equal.ui.kit.LiftGuard
+import com.equal.ui.kit.placeFill
+import com.equal.ui.kit.sliderSign
+import com.equal.ui.kit.pressStart
+import com.equal.ui.kit.LocalHaptics
+import com.equal.ui.kit.LocalPagerLock
+import com.equal.ui.kit.detectHorizontalDragWithEnds
+import com.equal.ui.kit.holdsPager
+import com.equal.ui.lift
+import com.equal.ui.pal
+import com.equal.ui.AppButton
+import com.equal.ui.sheets.ChoiceSheet
+import com.equal.ui.sink
+import com.equal.ui.tune.StackedValue
+import com.equal.ui.tune.VALUE_W
+import com.equal.usb.DeviceController
+import com.equal.usb.Link
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** What the page can say about one setting. */
+private enum class Shown { VALUE, NO_REPLY, PENDING, NONE }
+
+private val CARD = RoundedCornerShape(Radii.L)
+
+/** Height of the footer line's slot above the page bar. */
+private val FOOTER_H = 22.dp
+
+/**
+ * DAC Settings: the settings of the connected DAC, left of EQ. The rows come from the device's own list
+ * ([DeviceController.dacSettings]), so the page shows exactly what this DAC can do. Round 1 only READS: a tap or a drag on a real
+ * DAC sends nothing, says so ([onNotSent]) and leaves the control on the value read. In the review preview
+ * ([DeviceController.dacIsPreview]) the controls move locally and nothing touches USB.
+ */
+@Composable
+/** [onBack]: a row whose write takes the DAC off the bus (KA15 USB AUDIO, JA11 IN-LINE MIC) removes this page until the DAC is back; called when it is back and read, so the app can return here. */
+fun DacScreen(device: DeviceController, top: Dp, bottom: Dp, onNotSent: (UiText) -> Unit, onBack: () -> Unit = {}) {
+    val context = LocalContext.current
+    val target = device.dacTarget ?: return // the DAC went away while the page was leaving
+    // the target's own settings, and MAX VOLUME first on the Protocol Micro (DeviceController.pageRows)
+    val settings = device.dacSettings
+    val name = target.caps.name
+    val preview = device.dacIsPreview
+    // a review build names the gate ("not verified"); a release only says the setting is read only (owner 27.10.2026: no gating wording in stable)
+    val review = Proven.channel == BuildChannel.PERF
+    val blocked = { label: String -> if (review) UiText.Plain("Not sent - $label is not verified on $name yet") else UiText.res(R.string.dac_not_sent_read_only, UiText.Core(label)) }
+    val c = pal
+    // Preview only: what the user moved, starting from the values this DAC showed on hardware (plus the header ids "rate" and "fw").
+    val local = remember(preview, target) {
+        mutableStateMapOf<String, Int>().also { m ->
+            if (preview) {
+                settings.filter { it.read != null }.forEach { m[it.id] = when (it.kind) {
+                    SettingKind.TOGGLE -> 1
+                    SettingKind.CHOICE -> 0
+                    SettingKind.LEVEL -> it.min + (it.max - it.min) * 2 / 5
+                    SettingKind.BALANCE -> 0
+                } }
+                m.putAll(target.settingsPreview)
+            }
+        }
+    }
+    // The list a long choice (FILTER, SCREEN OFF) has open; null = none.
+    var choosing by remember(target) { mutableStateOf<String?>(null) }
+    // A real DAC and a setting that is writeVerified: the value the user just set stays on the control until its write is answered
+    // (the DAC's read-back then replaces it, or the control goes back to the value read). Taps made during a write wait their turn in the
+    // controller's queue, the last choice per row wins (owner 16.11.2026: they used to be dropped); a drag sends only on release.
+    val pending = remember(target) { mutableStateMapOf<String, Int>() }
+    fun valueOf(id: String): Int? = if (preview) local[id] else pending[id] ?: device.settingValues[id]?.value
+    // The newest write asked for each row that has no answer yet: its number and value. An answer settles the control only when it is the answer of that
+    // newest write - an older write of the same value answering first does not (review 18.11.2026: tap 1, tap 2, tap 1 again, the first 1 read back 0).
+    val sending = remember(target) { HashMap<String, Pair<Int, Int>>() }
+    val sendCount = remember(target) { intArrayOf(0) }
+    fun send(s: DacSetting, v: Int) {
+        // MAX VOLUME sends the EQ on the DAC again under the new level: a DAC holding an EQ Equal cannot open has none to send, so the slider goes back and says why
+        if (s.id == VolumeTrim.ID && device.trimNeedsSend()) {
+            pending.remove(s.id)
+            sending[s.id]?.let { pending[s.id] = it.second }
+            onNotSent(UiText.res(R.string.dac_max_volume_send_first, name))
+            return
+        }
+        val n = ++sendCount[0]
+        sending[s.id] = n to v
+        pending[s.id] = v
+        // a newer choice for the row keeps the control; an answer for an older one only reports a problem
+        val settle = {
+            if (sending[s.id]?.first == n) {
+                sending.remove(s.id)
+                if (pending[s.id] == v) pending.remove(s.id)
+            }
+        }
+        device.writeSetting(s.id, v, onDropped = { settle() }) { outcome ->
+            settle()
+            // the DAC left the bus with this write and the page went with it: back to it once the DAC is back and read
+            if (s.reconnectsAfterWrite && (outcome == SettingWriteOutcome.Verified || outcome is SettingWriteOutcome.Mismatch)) onBack()
+            when (outcome) {
+                SettingWriteOutcome.Verified -> Unit
+                is SettingWriteOutcome.Mismatch -> onNotSent(UiText.res(R.string.dac_not_set_reads, UiText.Core(s.label), format(context, s, outcome.read)))
+                SettingWriteOutcome.NoReply -> onNotSent(UiText.res(R.string.dac_not_set_no_reply, name))
+                null -> onNotSent(UiText.res(R.string.dac_not_set_busy, name))
+            }
+        }
+    }
+    // The scroll area starts under the status bar (rows never draw behind the clock) and ends above the footer strip; a new DAC starts at the top.
+    val scroll = remember(target) { ScrollState(0) }
+    val bottomPad = bottom + FOOTER_H + Grid.GAP
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(top = top)
+                .verticalScroll(scroll)
+                .padding(bottom = bottomPad)
+                .padding(horizontal = Grid.SIDE),
+            verticalArrangement = Arrangement.spacedBy(Grid.GAP),
+        ) {
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.padding(start = 6.dp).testTag("dac_title")) {
+                    BasicText(
+                        name.uppercase(),
+                        style = Type.profileTitle.copy(color = c.text),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = Type.profileTitle.fontSize, stepSize = 1.sp),
+                    )
+                    // DAC SETTINGS - 48 kHz - FW 1.2.0: a part the DAC did not answer is left out
+                    val header = (listOf(stringResource(R.string.dac_settings_header)) + target.info.mapNotNull { i -> valueOf(i.id)?.let(i.format) }.map { CoreText.translate(context, it) }).joinToString(" · ")
+                    Text(header, style = Type.small, color = c.textDim, maxLines = 1, modifier = Modifier.testTag("dac_header"))
+                }
+            }
+            settings.forEachIndexed { i, s ->
+                val shown: Shown
+                val value: Int?
+                if (preview) {
+                    value = local[s.id]
+                    shown = if (value != null) Shown.VALUE else Shown.NONE
+                } else if (s.read == null) {
+                    value = null; shown = Shown.NONE
+                } else if (device.link != Link.CONNECTED) {
+                    value = null; shown = Shown.PENDING
+                } else {
+                    val r = pending[s.id] ?: device.settingValues[s.id]?.value
+                    value = r
+                    shown = if (r != null) Shown.VALUE else if (device.settingsRead) Shown.NO_REPLY else Shown.PENDING
+                }
+                val dim = shown == Shown.NONE || (shown == Shown.PENDING && device.link != Link.CONNECTED)
+                // the slider top may follow another setting (the Tiny A volume follows VOLUME STEPS); no reply there = the setting's own max
+                val levelMax = s.maxFor { id -> valueOf(id) }
+                // preview: the controls move locally; real DAC: only a setting that passed the write self-test (writeVerified) or, in a review build, any row with a write frame is sent
+                val writable = !preview && s.writeEnabled && s.read != null && device.link == Link.CONNECTED
+                val groupGap = if (i > 0 && s.group != settings[i - 1].group) Grid.GROUP - Grid.GAP else 0.dp
+                // A section's small caps header sits above its first row, after the gap that separates the groups.
+                val section = s.section
+                if (section != null) Text(
+                    CoreText.translate(context, section), style = Type.small, color = c.textDim, maxLines = 1,
+                    modifier = Modifier.padding(start = 6.dp, top = groupGap).testTag("dac_section_${section.lowercase()}"),
+                )
+                if (s.kind == SettingKind.CHOICE && s.inlineChoice) InlineChoice(
+                    s, value, preview || writable, dim,
+                    onPick = { v -> if (preview) local[s.id] = v else send(s, v) },
+                    onBlocked = { onNotSent(blocked(s.label)) },
+                    modifier = Modifier.padding(top = if (section != null) 0.dp else groupGap),
+                ) else SettingRow(
+                    s, value, shown, dim, preview || writable, levelMax,
+                    onMove = { v -> if (preview) local[s.id] = v else pending[s.id] = v },
+                    // let go on the value the DAC holds: still through the queue, so a write of this row that waits is replaced (the controller sends nothing for it)
+                    onCommit = { v -> if (!preview) send(s, v) },
+                    // a drag the system took away (no lift) sends nothing: the control goes back to the write still waiting for this row, else to what the DAC holds
+                    onCancel = { if (!preview) { pending.remove(s.id); sending[s.id]?.let { pending[s.id] = it.second } } },
+                    onPick = { v -> if (preview) local[s.id] = v else send(s, v) },
+                    onBlocked = { onNotSent(blocked(s.label)) },
+                    onOpen = { choosing = s.id },
+                    modifier = Modifier.padding(top = if (section != null) 0.dp else groupGap),
+                )
+                // MAX VOLUME is not a register of its own: one line says what it does (owner's sketch A, 25.11.2026)
+                if (s.id == VolumeTrim.ID) Text(
+                    stringResource(R.string.dac_max_volume_note), style = Type.small, color = c.textDim,
+                    modifier = Modifier.padding(start = 6.dp).testTag("dac_note_${s.id}"),
+                )
+            }
+            // SnowSky Melody and Tiny A, FiiO KA15 and the WalkPlay Micro, Echo-A and TRN: the factory reset. Dimmed (a tap only says why) until the reset is proven (FiioReset.VERIFIED,
+            // WalkPlayReset.VERIFIED) or the build is a review build, which opens it and still says NOT VERIFIED; the sheet (EqualApp) runs the flow.
+            // A release shows the row only once the reset is proven.
+            if (device.resetOffered && (review || device.resetEnabled)) ResetRow(
+                enabled = device.resetEnabled && device.link == Link.CONNECTED,
+                verified = device.resetEnabled,
+                proven = device.resetProven,
+                onTap = {
+                    if (!device.resetEnabled) onNotSent(UiText.Plain("Not sent - FACTORY RESET is not verified on $name yet")) // review builds only: a release shows the row once the reset is proven
+                    else device.askFactoryReset()
+                },
+                modifier = Modifier.padding(top = Grid.GROUP - Grid.GAP),
+            )
+        }
+        choosing?.let { id -> settings.firstOrNull { it.id == id } }?.let { s ->
+            val current = valueOf(s.id)
+            ChoiceSheet(
+                CoreText.translate(context, s.label), s.options.map { CoreText.translate(context, it) }, current,
+                onPick = { i ->
+                    if (preview) local[s.id] = i
+                    else if (s.writeEnabled && device.link == Link.CONNECTED) { if (i != current) send(s, i) }
+                    else if (i != current) onNotSent(blocked(s.label))
+                },
+                onDone = { choosing = null },
+            )
+        }
+        // The one small line at the bottom of the page.
+        val line = when {
+            device.writeTestLine != null -> device.writeTestLine
+            preview -> "PREVIEW - NOTHING IS SENT" // review hook only
+            device.tapToConnect -> stringResource(R.string.dac_footer_tap_to_connect)
+            device.link == Link.CONNECTED && device.settingsReading -> stringResource(R.string.dac_footer_reading)
+            // a review build writes rows no unit has proven yet: the page keeps saying so
+            device.link == Link.CONNECTED && settings.any { it.writeEnabled && !it.writeVerified } -> "WRITES NOT VERIFIED ON HARDWARE"
+            else -> null
+        }
+        // A strip in the page colour from the screen bottom up past the line: rows that scroll under it end clean, the line never
+        // sits on a row, and nothing shows through the page bar's rounded corners.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottom + FOOTER_H).background(c.bg))
+        if (line != null) Text(
+            line,
+            style = Type.small,
+            color = c.textDim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = Grid.SIDE)
+                .padding(bottom = bottom + 2.dp)
+                .then(if (device.tapToConnect && !preview) Modifier.clickable { device.connect() } else Modifier)
+                .testTag("dac_footer"),
+        )
+    }
+}
+
+/** The text of a value: OFF / ON, the option, the raw number, CENTER / L n / R n. */
+private fun format(context: Context, s: DacSetting, v: Int): String = when (s.kind) {
+    SettingKind.TOGGLE -> CoreText.translate(context, s.options.getOrElse(v) { "--" })
+    SettingKind.CHOICE -> CoreText.translate(context, s.shortOption(v))
+    SettingKind.LEVEL -> s.valueText?.invoke(v) ?: if (s.scale > 1) "%.1f".format(java.util.Locale.ROOT, v.toDouble() / s.scale) else v.toString() // dB rows hold tenths (scale 10); a row with valueText words its own value
+    SettingKind.BALANCE -> if (v == 0) context.getString(R.string.dac_balance_center) else if (v < 0) context.getString(R.string.dac_balance_left, -v) else context.getString(R.string.dac_balance_right, v) // the side the sound moves to, like FiiO Control
+}
+
+/**
+ * A choice whose options are few and picked all the time (the DUSK-SP presets, [DacSetting.inlineChoice]): every option is a full-width button on the page itself, the current one in the selected style;
+ * one tap picks it. No dropdown, no sheet, no row label (the buttons are the row).
+ */
+@Composable
+private fun InlineChoice(s: DacSetting, value: Int?, live: Boolean, dim: Boolean, onPick: (Int) -> Unit, onBlocked: () -> Unit, modifier: Modifier) {
+    Column(modifier.fillMaxWidth().alpha(if (dim) 0.4f else 1f).testTag("dac_inline_${s.id}"), verticalArrangement = Arrangement.spacedBy(Grid.GAP)) {
+        s.options.forEachIndexed { i, label ->
+            AppButton(
+                label,
+                { if (i != value) { if (live) onPick(i) else onBlocked() } },
+                Modifier.fillMaxWidth().testTag("dac_inline_${s.id}_$i"),
+                primary = i == value,
+            )
+        }
+    }
+}
+
+/** A row in the language of TuneScreen's ParamRow: the label over the value on the left, the control in a well on the right. */
+@Composable
+private fun SettingRow(
+    s: DacSetting, value: Int?, shown: Shown, dim: Boolean, live: Boolean, max: Int,
+    onMove: (Int) -> Unit, onCommit: (Int) -> Unit, onCancel: () -> Unit, onPick: (Int) -> Unit, onBlocked: () -> Unit, onOpen: () -> Unit, modifier: Modifier,
+) {
+    val context = LocalContext.current
+    val c = pal
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(Grid.ROW)
+            .lift(CARD)
+            .background(c.surface, CARD)
+            .padding(start = Grid.TEXT)
+            .testTag("dac_row_${s.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(VALUE_W - Grid.TEXT).fillMaxHeight().testTag("dac_value_${s.id}"), contentAlignment = Alignment.CenterStart) {
+            when (shown) {
+                Shown.VALUE -> StackedValue(CoreText.translate(context, s.label), format(context, s, requireNotNull(value)), if (s.kind == SettingKind.LEVEL) s.unit else "", c.text, fit = s.kind == SettingKind.CHOICE)
+                else -> androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.Center) {
+                    Text(CoreText.translate(context, s.label), style = Type.paramLabel, color = c.textDim, maxLines = 1)
+                    Text(
+                        when (shown) { Shown.NO_REPLY -> stringResource(R.string.dac_no_reply); Shown.PENDING -> "..."; else -> "--" },
+                        style = if (shown == Shown.NO_REPLY) Type.segment else Type.value, color = c.textDim, maxLines = 1, softWrap = false,
+                    )
+                }
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight().padding(Grid.INSET).alpha(if (dim) 0.4f else 1f)) {
+            if (s.readOnly) ReadOnlyWell(s)
+            else when (s.kind) {
+                SettingKind.TOGGLE, SettingKind.CHOICE ->
+                    if (s.longChoice) ChoiceButton(s, value, onOpen) else OptionWell(s, value, live, onPick, onBlocked)
+                SettingKind.LEVEL -> DacSlider(s, value, s.min, max, false, live, onMove, onCommit, onCancel, onBlocked)
+                SettingKind.BALANCE -> DacSlider(s, value, -s.max, s.max, true, live, onMove, onCommit, onCancel, onBlocked)
+            }
+        }
+    }
+}
+
+/** FACTORY RESET: a row in the page's card language; the label over what the tap does, the whole row is the button. */
+@Composable
+private fun ResetRow(enabled: Boolean, verified: Boolean, proven: Boolean, onTap: () -> Unit, modifier: Modifier) {
+    val c = pal
+    val haptics = LocalHaptics.current
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(Grid.ROW)
+            .lift(CARD)
+            .background(c.surface, CARD)
+            .clip(CARD)
+            .clickable {
+                if (!verified) { haptics.reject(); onTap() } // dimmed: the tap only says why
+                else if (enabled) { haptics.tap(); onTap() }
+            }
+            .padding(horizontal = Grid.TEXT)
+            .alpha(if (verified) 1f else 0.4f)
+            .testTag("dac_row_factory_reset"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(stringResource(R.string.dac_factory_reset), style = Type.paramLabel, color = c.textDim, maxLines = 1)
+            Text(if (!verified) "NOT VERIFIED YET" else if (!proven) "NOT VERIFIED · SAVES A COPY" else stringResource(R.string.dac_factory_reset_detail), style = Type.segment, color = c.text, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+/** A choice with more options than fit side by side: a pressed-in well with the current option in full; a tap opens the list. */
+@Composable
+private fun ChoiceButton(s: DacSetting, value: Int?, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val c = pal
+    val haptics = LocalHaptics.current
+    val well = RoundedCornerShape(Radii.M)
+    Row(
+        Modifier
+            .fillMaxSize()
+            .clip(well)
+            .background(c.track)
+            .sink(well)
+            .clickable { haptics.tap(); onOpen() }
+            .padding(horizontal = Grid.TEXT)
+            .testTag("dac_choice_${s.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            value?.let { CoreText.translate(context, s.options.getOrElse(it) { "--" }) } ?: "--",
+            style = Type.segment, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.Outlined.ExpandMore, contentDescription = null, tint = c.textDim)
+    }
+}
+
+/** A row no build can write (USB AUDIO: [DacSetting.readOnly]): the value stays on the left; the right side is a still well that says so, with nothing to tap and no list behind it. */
+@Composable
+private fun ReadOnlyWell(s: DacSetting) {
+    val c = pal
+    val well = RoundedCornerShape(Radii.M)
+    Box(Modifier.fillMaxSize().clip(well).background(c.track).testTag("dac_readonly_${s.id}"), contentAlignment = Alignment.Center) {
+        Text(stringResource(R.string.dac_read_only), style = Type.small, color = c.textDim, maxLines = 1, softWrap = false)
+    }
+}
+
+/** OFF | ON, or the 2-3 options: a pressed-in well with a raised orange pill on the chosen one (the filter type row's language). */
+@Composable
+private fun OptionWell(s: DacSetting, value: Int?, live: Boolean, onPick: (Int) -> Unit, onBlocked: () -> Unit) {
+    val context = LocalContext.current
+    val c = pal
+    val haptics = LocalHaptics.current
+    val well = RoundedCornerShape(Radii.M)
+    val pill = RoundedCornerShape(Radii.S)
+    val at by animateFloatAsState((value ?: 0).toFloat(), label = "dac-option")
+    BoxWithConstraints(
+        Modifier.fillMaxSize().clip(well).background(c.track).sink(well).padding(Grid.INSET).testTag("dac_well_${s.id}"),
+    ) {
+        val w = maxWidth / s.options.size
+        if (value != null) Box(
+            Modifier.offset(x = w * at).width(w).fillMaxHeight().lift(pill, Lift.RAISED).background(c.accent, pill),
+        )
+        Row(Modifier.fillMaxSize()) {
+            s.options.forEachIndexed { i, label ->
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(pill)
+                        // the pair: the start at the press, the end 120 ms later (the pick may reach the well late or not at all)
+                        .pressStart(live) { if (i != value) haptics.segTap() }
+                        .clickable {
+                            if (live) { if (i != value) onPick(i) }
+                            else if (i != value) { haptics.reject(); onBlocked() }
+                        }
+                        .testTag("dac_option_${s.id}_$i"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(CoreText.translate(context, label), style = Type.segment, color = if (i == value) c.onAccent else c.text, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A tall slider in the language of RelSlider: a pressed-in track, the value as the light fill, a relative drag (touch-down never
+ * moves it), the finger holds the pager ([holdsPager]) and lifting it keeps the value ([LiftGuard]). [centered]: the fill grows
+ * from the middle (balance). On a real DAC ([preview] false) the drag never changes the value: it reports [onBlocked] and the
+ * control stays on what was read. One finger travel across the track is the whole range.
+ */
+@Composable
+private fun DacSlider(
+    s: DacSetting, value: Int?, min: Int, max: Int, centered: Boolean, live: Boolean, onMove: (Int) -> Unit, onCommit: (Int) -> Unit, onCancel: () -> Unit, onBlocked: () -> Unit,
+) {
+    val p = pal
+    val haptics = LocalHaptics.current
+    val pagerLock = LocalPagerLock.current
+    val shape = RoundedCornerShape(Radii.M)
+    val v = rememberUpdatedState(value)
+    val move = rememberUpdatedState(onMove)
+    val commit = rememberUpdatedState(onCommit)
+    val cancel = rememberUpdatedState(onCancel)
+    val blocked = rememberUpdatedState(onBlocked)
+    val applies = rememberUpdatedState(live)
+    val start = if (centered) 0 else (min + max) / 2
+    val pos = if (value == null) 0f else ((value - min).toFloat() / (max - min)).coerceIn(0f, 1f)
+    val signed = if (value == null) 0f else (value.toFloat() / max).coerceIn(-1f, 1f)
+    val description = stringResource(R.string.slider_description, CoreText.translate(LocalContext.current, s.label))
+    // -1 on a right-to-left phone: a level slider is mirrored there, a finger moving left raises it ([com.equal.ui.kit.MIRROR_VALUE_SLIDERS]); BALANCE is physical
+    // (the left ear, the right ear) and never mirrors
+    val sign = if (centered) 1f else sliderSign()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .testTag("dac_slider_${s.id}")
+            .semantics { contentDescription = description }
+            // a drag that starts at the screen edge (the volume slider reaches it) must not become the system back gesture (hardware 21.10.2026: start at x > 1200 of 1280)
+            .systemGestureExclusion()
+            .holdsPager(pagerLock)
+            .pointerInput(Unit) { detectTapGestures(onTap = { if (!applies.value) blocked.value() }) }
+            .pointerInput(min, max, sign) {
+                val guard = LiftGuard<Int>(density, s.label)
+                var raw = 0.0
+                val feel = DacFeel(haptics, min, max, centered)
+                var speed = 0f // dp/ms, smoothed like BandDrag
+                // A drag that ends without a lift - cancelled by the system, or this gesture restarted under the finger when a VOLUME STEPS write moved the
+                // slider's top - sends nothing, and the value it showed goes back ([onCancel]); before 1.8.1 it stayed on the control (review 18.11.2026).
+                var dragging = false
+                try {
+                detectHorizontalDragWithEnds(
+                    onDown = { if (applies.value) haptics.grab() },
+                    onStart = { down ->
+                        raw = (v.value ?: start).toDouble()
+                        speed = 0f
+                        dragging = true
+                        feel.start(raw.roundToInt())
+                        guard.start(down.uptimeMillis, down.position, raw.roundToInt())
+                        if (!applies.value) blocked.value()
+                    },
+                    // lifting the finger is the one moment a value is sent (a real DAC); the LiftGuard may take the last jitter back first
+                    onEnd = { up ->
+                        dragging = false
+                        if (up != null && applies.value) {
+                            val settled = guard.release(up)?.also { move.value(it) }
+                            (settled ?: v.value)?.let { commit.value(it) }
+                        } else if (up == null) cancel.value()
+                    },
+                ) { ch, dx ->
+                    ch.consume()
+                    if (!applies.value) return@detectHorizontalDragWithEnds
+                    raw += sign * dx.toDouble() * (max - min) / size.width.coerceAtLeast(1)
+                    val pastEnd = raw < min || raw > max
+                    raw = raw.coerceIn(min.toDouble(), max.toDouble())
+                    val next = raw.roundToInt()
+                    if (next != v.value) move.value(next)
+                    guard.move(ch.uptimeMillis, ch.position, next)
+                    speed = 0.6f * speed + 0.4f * (abs(dx) / density / (ch.uptimeMillis - ch.previousUptimeMillis).coerceAtLeast(1L))
+                    if (!guard.settling(ch.uptimeMillis)) feel.move(next, pastEnd, speed.coerceAtMost(1f))
+                }
+                } finally {
+                    if (dragging) cancel.value()
+                }
+            }
+            .clip(shape)
+            .background(p.track)
+            .sink(shape),
+    ) {
+        if (centered) Box(Modifier.align(Alignment.Center).width(2.dp).fillMaxHeight(0.5f).background(p.textMute))
+        if (value != null) Box(
+            Modifier
+                .layout { m, cs ->
+                    val h = cs.maxHeight
+                    if (centered) {
+                        val half = cs.maxWidth / 2
+                        val w = (abs(signed) * half).roundToInt()
+                        val pl = m.measure(Constraints.fixed(w, h))
+                        layout(cs.maxWidth, h) { if (w > 0) pl.place(if (signed < 0) half - w else half, 0) }
+                    } else {
+                        val w = (h + (cs.maxWidth - h) * pos).roundToInt().coerceIn(h, cs.maxWidth)
+                        val pl = m.measure(Constraints.fixed(w, h))
+                        layout(cs.maxWidth, h) { placeFill(pl) } // from the low end whatever the layout direction
+                    }
+                }
+                .lift(shape, Lift.RAISED)
+                .background(p.fill, shape),
+        )
+    }
+}

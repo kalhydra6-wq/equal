@@ -1,0 +1,40 @@
+# Android / Gradle build output
+build/
+.gradle/
+.kotlin/
+*.apk
+# Chinese edition download served by contoureq.app (overwritten at every release)
+!docs/dl/contour-cn.apk
+*.aab
+
+# IDE and machine-local files
+.idea/
+*.iml
+local.properties
+android/local.properties.windows-parked
+android/toolchain.env
+
+# Signing keys
+*.keystore
+*.jks
+*.p12
+*.pfx
+release*.properties
+signing*.properties
+key.properties
+keystore.properties
+
+# Isolated release-hardening Gradle output
+android/.release-hardening-build/
+
+# Python venvs and caches of the research tools
+.venv/
+venv/
+__pycache__/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# local data copies - never committed
+backup/

@@ -1,0 +1,15 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/devices", "destination": "/install/", "statusCode": 301 },
+    { "source": "/devices/", "destination": "/install/", "statusCode": 301 },
+    { "source": "/report", "destination": "/add/", "statusCode": 301 },
+    { "source": "/report/", "destination": "/add/", "statusCode": 301 }
+  ],
+  "headers": [
+    {
+      "source": "/USER-GUIDE.md",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
+}

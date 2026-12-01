@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equal 隐私政策</title>
+<meta name="description" content="Equal 是一款离线 Android 应用，不收集任何个人数据，也不向任何地方发送任何内容。本网站统计匿名访问，不使用 Cookie。">
+<link rel="canonical" href="https://contoureq.app/zh/privacy/">
+<link rel="alternate" hreflang="en" href="https://contoureq.app/privacy/">
+<link rel="alternate" hreflang="zh-CN" href="https://contoureq.app/zh/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://contoureq.app/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://contoureq.app/zh/privacy/">
+<meta property="og:title" content="Equal 隐私政策">
+<meta property="og:description" content="Equal 是一款离线 Android 应用，不收集任何个人数据，也不向任何地方发送任何内容。本网站统计匿名访问，不使用 Cookie。">
+<meta property="og:image" content="https://contoureq.app/images/icon-512.png">
+<meta property="og:site_name" content="Equal">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Equal 应用图标：深色背景上的一条白色 EQ 曲线，峰值处有一个橙色圆点">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Equal 隐私政策">
+<meta name="twitter:description" content="Equal 是一款离线 Android 应用，不收集任何个人数据，也不向任何地方发送任何内容。本网站统计匿名访问，不使用 Cookie。">
+<meta name="theme-color" content="#EFECE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="/images/icon-512.png">
+<link rel="apple-touch-icon" href="/images/icon-512.png">
+<link rel="stylesheet" href="/shared/soundblooms.css">
+<script defer src="/shared/soundblooms.js"></script>
+<style>
+/*
+  Look = the guide page (same tokens, font, column, top line, hero and footer), which follows the Equal app
+  (android/.../ui/Theme.kt). 1 dp = 1 CSS px. Colors: only Palette roles (light here, dark under prefers-color-scheme).
+  Shadows: CARD r10 y3 a.42 -> 0 3px 12.5px.
+*/
+@font-face{
+  font-family:"Google Sans Flex";
+  src:url("/shared/fonts/google-sans-flex-latin.woff") format("woff");
+  font-weight:400 700; font-style:normal; font-display:swap;
+}
+:root{
+  --bg:#EFECE8; --surface:#FAF8F5; --surface2:#E7E3DE;
+  --text:#1D1B19; --text-dim:#6E6963; --text-mute:#9A948D;
+  --accent:#F07A3A; --on-accent:#2B1A10;
+  --sunken:#E6E2DD; --shadow:#2B2118;
+  --k-card:12.6%;
+
+  --lift-card:0 3px 12.5px color-mix(in srgb, var(--shadow) var(--k-card), transparent);
+
+  --font:"Google Sans Flex","Google Sans","Google Sans Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+  --r-card:20px;
+  --r-tag:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#171615; --surface:#242220; --surface2:#2E2B29;
+    --text:#F3F0EC; --text-dim:#A39E98; --text-mute:#77726C;
+    --accent:#F07A3A; --on-accent:#2B1A10;
+    --sunken:#121110; --shadow:#000000;
+    --k-card:42%;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;font-weight:400;overflow-x:hidden;font-optical-sizing:auto}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}
+h1,h2,h3{margin:0}
+p{margin:0 0 .75em}
+strong{font-weight:600}
+code{font-family:inherit;font-feature-settings:"tnum";background:var(--sunken);padding:.05em .4em;border-radius:var(--r-tag);overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* top line */
+.top{display:flex;gap:20px;padding:20px 6px 0;font-size:15px}
+.top{align-items:baseline}
+.top .lockup{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.top .by{--by-fs:15px;--by-word:var(--text-dim);--by-ink:var(--text-dim)}
+/* top bar on narrow phones: wrap to a second row instead of squeezing, never break a word; below 390 px closer links at 16 px */
+.top{flex-wrap:wrap;row-gap:4px}
+.top a{white-space:nowrap}
+@media (max-width:389px){.top{column-gap:12px}.top > a{font-size:16px}}
+
+/* hero */
+.hero{padding:24px 0 8px}
+.hero img.icon{width:88px;height:88px;border-radius:var(--r-card);display:block;margin-bottom:20px;box-shadow:var(--lift-card)}
+.hero h1{font-size:38px;font-weight:700;letter-spacing:-.01em;line-height:1.1;text-transform:uppercase}
+.hero .lede{color:var(--text-dim);margin:12px 0 18px;max-width:34em;font-size:17px}
+
+/* policy text */
+section.plain{margin:24px 0 32px}
+.body{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--lift-card);padding:18px 22px 10px 20px}
+.body > :last-child{margin-bottom:.75em}
+.body ul{margin:0 0 .75em;padding-left:1.2em}
+.body li{margin:6px 0}
+.body li::marker{color:var(--text-mute)}
+
+/* footer */
+footer.fv{display:block;padding:clamp(56px,9vw,88px) 6px 72px;color:var(--text-dim);font-size:14px;line-height:1.5}
+footer.fv p{margin:0}
+.fv a{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.fv-sentence{max-width:21em;color:var(--text);font-size:clamp(25px,6.6vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.3;text-wrap:balance}
+.fv-sentence a{text-decoration-thickness:3px;text-underline-offset:6px;padding:.22em 0}
+@media (min-width:1000px){.fv-sentence{font-size:40px;max-width:23em}}
+.fv-quiet{margin-top:clamp(56px,9vw,96px)}
+.fv-legal{display:flex;flex-wrap:wrap;gap:0 22px;font-size:13px}
+.fv-legal > *{display:inline-flex;align-items:center;gap:.3em;min-height:44px}
+.fv .fv-legal a{color:var(--text-dim);text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--accent) 65%,transparent)}
+@media (max-width:480px){.fv-legal{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+.fv-note{max-width:46em;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+
+@media print{
+  :root{--bg:#EFECE8;--surface:#FAF8F5;--surface2:#E7E3DE;--text:#1D1B19;--text-dim:#6E6963;--text-mute:#9A948D;--sunken:#E6E2DD;--accent:#F07A3A}
+  body{background:var(--surface);color:var(--text)}
+  *{box-shadow:none!important}
+}
+
+/* zh: Chinese text needs more line-height (glossary: about 1.7) */
+body{line-height:1.7}
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<p class="top"><span class="lockup"><a href="/zh/">Equal</a><a class="by" href="https://soundblooms.com/" rel="noopener" target="_blank" aria-label="Soundblooms 出品"><span class="by-word" aria-hidden="true">by</span><span class="sb-mark" aria-hidden="true">sound<span class="sb-face"><i class="sb-band"></i><span class="sb-eyes" data-eyes="calm"><i><svg class="sb-arc" viewBox="0 0 22 17" fill="none" aria-hidden="true"><path d="M3,13 Q11,2.6 19,13" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/></svg></i><i><svg class="sb-arc" viewBox="0 0 22 17" fill="none" aria-hidden="true"><path d="M3,13 Q11,2.6 19,13" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/></svg></i></span></span>blooms</span></a></span> <a href="/zh/install/">安装</a> <a class="lang-switch" href="/privacy/" hreflang="en" lang="en">English</a></p>
+
+<header class="hero">
+  <img class="icon" src="/images/icon-512.png" width="88" height="88" alt="Equal 应用图标">
+  <h1>隐私政策</h1>
+  <p class="lede">最后更新：2026 年 11 月 27 日</p>
+</header>
+
+<section class="plain">
+  <div class="body">
+    <p>Equal 是一款离线 Android 应用。它不收集任何个人数据，也不向任何地方发送任何内容。</p>
+    <ul>
+      <li><strong>不联网。</strong>本应用不申请联网权限，因此无法通过网络发送或接收数据。</li>
+      <li><strong>没有统计分析、广告、崩溃报告或账号。</strong>以上各项均未内置在应用中。</li>
+      <li><strong>你的配置留在手机上。</strong>EQ（均衡器）配置和设置保存在应用的私有存储空间中。应用数据不包含在 Android 云备份和设备间数据迁移中。Equal 还会在其外部存储空间的应用专属文件目录中，于 <code>Android/<wbr>data/<wbr>&lt;package&gt;/<wbr>files/<wbr>backup/</code> 下为配置库文件创建本地副本（包括一份 v1 之前的副本，以及可选的核对用转储文件，即 dump）。这些副本不是云备份，也不能代替导出配置；只要应用还装在手机上，通过连接的电脑就能读取它们。本政策不会删除已有的副本。卸载应用通常会删除应用专属数据，包括这些本地副本。</li>
+      <li><strong>USB。</strong>本应用只与你插上的、受支持的 USB 解码耳放（小尾巴）通信，而且只在你通过 Android 的 USB 权限对话框允许访问之后。它会读取解码器的 EQ 设置，并在你要求时写入新的设置。</li>
+      <li><strong>解码器恢复出厂设置。</strong>在恢复出厂设置之前，Equal 会把解码器的 USER 存储位、这些存储位的名称以及解码器的设置保存为一个文本文件，存放在应用的私有存储空间中，以便之后将它们写回。卸载应用会删除这份副本。</li>
+      <li><strong>剪贴板。</strong>当你打开新建配置面板时，应用会读取手机上的剪贴板，以便提供粘贴 EQ 配置的选项；如果你在面板打开期间插上另一个解码器，应用会再次读取剪贴板。任何内容都不会离开手机。</li>
+      <li><strong>分享。</strong>如果你对某个配置使用“分享”（SHARE），Android 的分享面板会把配置文本发送到你选择的应用。</li>
+      <li><strong>文件。</strong>“保存为 .txt”（SAVE .TXT）会把配置写入你在 Android 文件对话框中选择的文件和位置，“备份配置库”（BACKUP）则会把你的全部配置写入一个文件，同样保存在你在那里选择的位置。当你用 Equal 打开 .txt 文件，或把 .txt 文件分享给 Equal 时，它只读取该文件，向你显示读取到的内容，并在你确认后导入；新建配置面板中的“打开文件”（OPEN FILE）会读取你选择的文件，它下方的“从备份恢复”（RESTORE FROM BACKUP）只读取你选择的备份文件。本应用没有存储权限。</li>
+      <li><strong>权限。</strong>振动，用于触感反馈。对解码器的访问权限在 Android 的 USB 对话框中授予（见上文“USB”）。除此之外没有其他权限。</li>
+      <li><strong>本网站。</strong>contoureq.app 使用 Vercel Web Analytics 统计匿名访问，不使用 Cookie。根据 Vercel 的说明，访客仅通过由请求生成的哈希值来识别，该哈希值会在 24 小时后被丢弃，且统计数据不会与任何个人或 IP 地址相关联。</li>
+    </ul>
+    <p>如有疑问，请在 <a href="https://github.com/kalhydra6-wq/equal/issues">https://github.com/kalhydra6-wq/equal/issues</a> 提交 issue。</p>
+    <p>本页为英文隐私政策的中文译文，如有出入，以<a href="/privacy/" hreflang="en">英文版本</a>为准。</p>
+  </div>
+</section>
+
+<footer class="fv">
+  <p class="fv-sentence">Equal 免费，由一个人独立开发。在 <a href="https://soundblooms.com/dacs" rel="noopener" target="_blank">Soundblooms</a> 上可以找到能搭配它使用的解码器。</p>
+  <div class="fv-quiet">
+    <p class="fv-legal"><span>由 <a href="https://soundblooms.com/about" rel="noopener" target="_blank">Chronosaur</a> 制作</span><a href="https://github.com/kalhydra6-wq/equal">源代码</a><span>Apache 2.0</span><a href="/zh/privacy/">隐私政策</a></p>
+    <p class="fv-note">Equal 是非官方项目，与 CrinEar、飞傲（FiiO）、雪漫天（SnowSky）、TRN、水月雨（Moondrop）、Kiwi Ears、JCally、天使吉米（Tanchjim）和 EPZ 均无隶属关系，也未获得其认可。产品名称归各自所有者所有。</p>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

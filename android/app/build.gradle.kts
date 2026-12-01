@@ -1,0 +1,227 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+providers.gradleProperty("equal.buildRoot").orNull?.let { layout.buildDirectory.set(file("$it/app")) }
+
+// Review tool, NOT a release: -Pcontour.cnPreview=true turns the "perf" build into a preview of the Chinese edition with the simulated DAC (`--es simulate`), for screenshots without hardware:
+// the words of src/cn/res replace the English ones (perf gets that folder as resources), the package is com.equal.cn.perf (it must end in ".perf": MainActivity.reviewBuild
+// looks at the suffix) and the launcher name is "Equal CN Private". Without the property perf is exactly what it always was. Build it in its own build root, never beside the release:
+//   mac-build.sh <android dir> equal-cn-preview :app:assemblePerf -Pcontour.cnPreview=true
+val cnPreview = providers.gradleProperty("equal.cnPreview").orNull == "true"
+
+// The Chinese edition's own fix number on top of the stable version: a fix of the cn edition alone (translation, a cn-only bug) ships as
+// versionCode = stable x 100 + CN_FIX and versionName <stable>-cn.<CN_FIX>; back to 0 with every new stable version.
+val CN_FIX = 0
+
+// Release signing, maintainer only: -Pcontour.signing=<file.properties> with storeFile (relative to that file),
+// storePassword, keyAlias and keyPassword. Without it the release APK comes out unsigned - sign it with your own key.
+val signingFile = providers.gradleProperty("equal.signing").orNull?.let { file(it) }
+val signing = signingFile?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+
+android {
+    namespace = "com.equal"
+    // Compose BOM 2026.09.00 (compose 1.12.1, lifecycle 2.11.0) requires compiling against API 37; targetSdk stays 36.
+    compileSdk = 37
+    compileSdkMinor = 2
+
+    defaultConfig {
+        applicationId = "com.equal"
+        minSdk = 28
+        targetSdk = 36
+        // v0.2 (versionCode 2) is on the Pixel; `install -r` refuses a lower code, and keeps the data only on update.
+        versionCode = 49
+        versionName = "1.8.5" // literal: F-Droid reads it for update checks
+    }
+
+    signingConfigs {
+        if (signingFile != null && signing != null) {
+            create("release") {
+                storeFile = signingFile.parentFile.resolve(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            // Unused resources of the libraries out of the APK (Google Play, Release dashboard 1.8.3: "Resource shrinking isn't enabled").
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+        // Canonical review build: the release code - R8, not debuggable - that the shell can still profile
+        // (src/perf/AndroidManifest.xml), with its own package and launcher name:
+        //   android/wsl-build.sh :app:assemblePerf  ->  com.equal.perf, "Equal Private"
+        // Review hooks in MainActivity work only here and in debug builds. Signed with the build machine's debug key.
+        create("perf") {
+            initWith(getByName("release"))
+            applicationIdSuffix = if (cnPreview) ".cn.perf" else ".perf"
+            versionNameSuffix = if (cnPreview) "-cn-perf" else "-perf"
+            manifestPlaceholders["perfLabel"] = if (cnPreview) "Equal CN Private" else "Equal Private"
+            // release renames (proguard-rules.pro); the review build keeps the source names
+            proguardFile("proguard-perf.pro")
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+        // "Equal Beta": pre-release channel. The release build under its own package and name, installed next to
+        // Equal and used to test the next stable version before release:
+        //   android/wsl-build.sh :app:assembleBeta  ->  com.equal.beta, "Equal Beta"
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            manifestPlaceholders["betaLabel"] = "Equal Beta"
+            matchingFallbacks += "release"
+        }
+        // "cn": the Chinese edition, never published on Google Play. The release build under its own package (com.equal.cn), the release signature and the release code
+        // (R8, not debuggable, the simulator stub of src/release/kotlin); its words are src/cn/res/values/strings.xml, which replaces the English ones of src/main (and turns
+        // `translate_core_text` on, so the messages of :core are shown from resources too). The launcher name is app_name there.
+        //   android/wsl-build.sh :app:assembleCn  ->  com.equal.cn, versionCode = stable x 100 (see onVariants below)
+        create("cn") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".cn"
+            versionNameSuffix = if (CN_FIX > 0) "-cn.$CN_FIX" else "-cn"
+            matchingFallbacks += "release"
+        }
+    }
+
+    // The simulated DAC of the review builds (`--es simulate`, MainActivity) is src/perf/kotlin: perf compiles it as its own source set and debug is given the same folder. Release and beta
+    // compile a stub of the same object (src/release/kotlin) that simulates nothing, so no simulator code is in a shipped APK.
+    sourceSets {
+        getByName("debug").kotlin.srcDir("src/perf/kotlin")
+        getByName("beta").kotlin.srcDir("src/release/kotlin")
+        getByName("cn").kotlin.srcDir("src/release/kotlin")
+        // Review preview of the Chinese edition (see cnPreview above): a build type's resources beat main's, so these words win
+        if (cnPreview) getByName("perf").res.srcDir("src/cn/res")
+    }
+
+    // No AGP dependency-info block in the APK signature (it is encrypted for Google Play only; F-Droid rejects it).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+/** Copies the repo's licence files and PRIVACY.md into the APK (assets/licences/), for the in-app about, privacy and licences screen. */
+abstract class CopyLicences : DefaultTask() {
+    @get:InputFiles
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = outputDir.get().asFile.resolve("licences")
+        out.deleteRecursively()
+        out.mkdirs()
+        sources.files.forEach { it.copyTo(out.resolve(it.name), overwrite = true) }
+    }
+}
+
+val copyLicences = tasks.register<CopyLicences>("copyLicences") {
+    val repo = rootProject.projectDir.parentFile
+    sources.from(repo.resolve("NOTICE"), repo.resolve("THIRD_PARTY_NOTICES.md"), repo.resolve("LICENSE"), repo.resolve("PRIVACY.md"), repo.resolve("docs/shared/fonts/OFL-Geom.txt"))
+}
+
+/**
+ * Writes the Android USB attach filter (res/xml/device_filter.xml, decimal ids as the platform requires) from the device records in <repo>/devices:
+ * one `<usb-device>` per distinct VID:PID, in `usb.listOrder` (records that share a VID:PID share the line of the first). The records are the only place a VID:PID is typed (core's GeneratedDevices.USB_IDS comes from
+ * the same files), so the filter and the app's recognition cannot drift apart. Offline: groovy.json.JsonSlurper ships with Gradle.
+ */
+abstract class GenerateUsbDeviceFilter : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val records: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        class Row(val order: Int, val vid: Int, val pid: Int, val name: String)
+        fun usbId(v: Any?, at: String): Int = when (v) {
+            is Int -> v
+            is String -> runCatching { Integer.decode(v) }.getOrNull() ?: throw GradleException("devices/$at \"$v\" is not a number")
+            else -> throw GradleException("devices/$at must be a hex string or an integer")
+        }
+        val rows = records.files.sortedBy { it.name }.flatMap { f ->
+            val rec = groovy.json.JsonSlurper().parse(f) as? Map<*, *> ?: throw GradleException("${f.name}: not a JSON object")
+            val usb = rec["usb"] as? Map<*, *> ?: throw GradleException("${f.name}: no usb section")
+            val name = rec["name"] as? String ?: throw GradleException("${f.name}: no name")
+            val vid = usbId(usb["vid"], "${f.name}: usb.vid")
+            // `usb.altIds`: the same unit under another PID (the KA15 in UAC 1.0 mode), each with its own place in the filter; core's generator checks the rest.
+            val alts = (usb["altIds"] as? List<*>).orEmpty().mapIndexed { i, a ->
+                val alt = a as? Map<*, *> ?: throw GradleException("${f.name}: usb.altIds[$i] must be an object")
+                Row((alt["listOrder"] as? Int) ?: throw GradleException("${f.name}: usb.altIds[$i].listOrder must be an integer"),
+                    vid, usbId(alt["pid"], "${f.name}: usb.altIds[$i].pid"), "$name, alternate id")
+            }
+            listOf(Row((usb["listOrder"] as? Int) ?: throw GradleException("${f.name}: usb.listOrder must be an integer"),
+                vid, usbId(usb["pid"], "${f.name}: usb.pid"), name)) + alts
+        }.sortedBy { it.order }
+        if (rows.isEmpty()) throw GradleException("no device records in <repo>/devices")
+        if (rows.map { it.order }.toSet().size != rows.size) throw GradleException("usb.listOrder is not unique across the device records")
+        // The platform filter is per VID:PID: records that share one (told apart by the USB name in core's generator, which enforces the rule) get the first one's line.
+        val listed = rows.distinctBy { it.vid to it.pid }
+        val out = outputDir.get().asFile.resolve("xml")
+        out.deleteRecursively()
+        out.mkdirs()
+        val xml = buildString {
+            append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n")
+            append("    <!-- GENERATED by :app:generateUsbDeviceFilter from the device records (devices folder) - do not edit; change the record. -->\n")
+            for (r in listed) {
+                append("    <!-- ${r.name}: USB 0x%04X:0x%04X -->\n".format(r.vid, r.pid))
+                append("    <usb-device\n        vendor-id=\"${r.vid}\"\n        product-id=\"${r.pid}\" />\n")
+            }
+            append("</resources>\n")
+        }
+        out.resolve("device_filter.xml").writeText(xml)
+    }
+}
+
+val generateUsbDeviceFilter = tasks.register<GenerateUsbDeviceFilter>("generateUsbDeviceFilter") {
+    // Same root rule as repoRoot in core/build.gradle.kts: the repo root is android/.. .
+    records.from(fileTree(rootProject.projectDir.parentFile.resolve("devices")) { include("*.json") })
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyLicences, CopyLicences::outputDir)
+        variant.sources.res?.addGeneratedSourceDirectory(generateUsbDeviceFilter, GenerateUsbDeviceFilter::outputDir)
+        // The Chinese build has its own line of version numbers: stable versionCode x 100 (+ a fix of the translation alone), so a corrected translation can be released without a new stable
+        // version; it is a different package, so it never competes with the stable app's codes.
+        if (variant.buildType == "cn") {
+            variant.outputs.forEach { output -> output.versionCode.set(android.defaultConfig.versionCode!! * 100 + CN_FIX) }
+        }
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.activity.compose)
+    implementation(libs.core.ktx)
+    implementation(libs.lifecycle.runtime.compose)
+}

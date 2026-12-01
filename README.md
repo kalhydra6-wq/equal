@@ -1,0 +1,489 @@
+<p align="center"><img src="docs/images/icon-512.png" width="96" alt="Equal icon"></p>
+
+# Equal
+
+Equal is a rebranded fork of [Contour](https://github.com/Chronosauros/contour) by Chronosaur.
+
+**An on-the-go EQ manager for USB DACs from CrinEar, FiiO, SnowSky, TRN, Moondrop, Kiwi Ears, JCally, Tanchjim and EPZ.** Keep all your EQ profiles on your phone, plug the
+DAC in, pick one and send it. Plug in, send, unplug - that is the whole routine. On DACs with their own settings, a DAC page changes those from the phone too.
+
+**Website: [contoureq.app](https://contoureq.app/)** - a 1.5-minute demo film, the full guide film and the install page.
+
+**Brands:** happy to [test your DAC with Equal](mailto:chronosaur@soundblooms.com?subject=Device%20for%20Equal) or [review your IEMs](mailto:chronosaur@soundblooms.com?subject=Review%20sample) on [Soundblooms](https://soundblooms.com/) - just write to chronosaur@soundblooms.com :)
+
+品牌方：我很乐意测试你的解码器能否适配 Equal，或在 Soundblooms 上评测你的耳机。欢迎来信：chronosaur@soundblooms.com
+
+<!-- facts:start -->
+**Equal 1.8.5, released 1 Dec 2026.** Supported DACs, each with its own page: [CrinEar Protocol Micro](https://contoureq.app/devices/crinear-protocol-micro/), [CrinEar Protocol Max](https://contoureq.app/devices/crinear-protocol-max/), [FiiO KA15](https://contoureq.app/devices/fiio-ka15/), [FiiO K13 R2R](https://contoureq.app/devices/fiio-k13-r2r/), [FiiO JadeAudio JA11](https://contoureq.app/devices/fiio-ja11/), [FiiO JadeAudio JIEZI](https://contoureq.app/devices/fiio-jiezi/), [SnowSky Melody](https://contoureq.app/devices/snowsky-melody/), [SnowSky Tiny A](https://contoureq.app/devices/snowsky-tiny-a/), [SnowSky RETRO NANO](https://contoureq.app/devices/snowsky-retro-nano/), [TRN Black Pearl](https://contoureq.app/devices/trn-black-pearl/), [TANCHJIM SPACE II](https://contoureq.app/devices/tanchjim-space-ii/), [EPZ TP65](https://contoureq.app/devices/epz-tp65/), [Moondrop Dawn Pro 2](https://contoureq.app/devices/moondrop-dawn-pro-2/), [Moondrop Echo-A](https://contoureq.app/devices/moondrop-echo-a/), [Moondrop DUSK-SP](https://contoureq.app/devices/moondrop-dusk/), [Moondrop CHU II DSP](https://contoureq.app/devices/moondrop-chu-ii-dsp/), [Kiwi Ears Allegro Mini](https://contoureq.app/devices/kiwi-ears-allegro-mini/), [Kiwi Ears AD1](https://contoureq.app/devices/kiwi-ears-ad1/) and [JCally JM12](https://contoureq.app/devices/jcally-jm12/).
+
+The EQ is written into the DAC itself: it stays there after unplugging and works in every app and on every device you plug the DAC into. Equal does not update firmware. An EQ app on the phone, such as Wavelet or Poweramp, is a different thing: it changes the sound on that phone only.
+<!-- facts:end -->
+
+<p align="center">
+  <img src="docs/images/eq-1.3.2.png" width="300" alt="EQ page on a FiiO KA15: a PEAK at 3 kHz, AUTO preamp, USER1-3 slot names, ON DAC">
+  &nbsp;&nbsp;
+  <img src="docs/images/library-1.3.2.png" width="300" alt="Library: eight profiles with their curves, TEA PRO OG on the DAC">
+</p>
+
+## Why it exists
+
+Equal aims to be the only app you need for your DAC/amp: your EQ profiles on the phone, sent to whichever DAC
+you plug in, and the DAC's own settings where it has them - no vendor app for each brand, no computer.
+
+It started smaller: in September 2026 it was a phone stand-in for
+[CrinEar's desktop browser tool](https://eq.hangout.audio/), for the Protocol Micro alone. A month later it works
+with nineteen DACs from nine makers.
+
+Every one of them keeps its parametric EQ inside the DAC itself, so the EQ works with every app and every device
+you plug the DAC into - no system equaliser, no app running in the background.
+
+- **Your EQs are saved.** One profile per pair of headphones or IEMs, or per mood. They live on the phone, ready
+  whenever the DAC is plugged in.
+- **Sending takes seconds.** Plug the DAC in, tap a profile, hold HOLD TO SEND. Equal writes it, reads
+  it back to check every value, and stores it in the DAC's memory.
+- **Then the phone is out of the picture.** Unplug the DAC and use it with your laptop, another phone or
+  anything else. The EQ stays in it until you send another one.
+- **Examples to start from.** The first launch includes three general profiles: BASS BOOST, SOFTER VOCALS
+  and TREBLE BOOST.
+- **You can still tune on the go.** Drag bands on the graph, fine-tune with sliders, paste an AutoEQ
+  profile from the clipboard, or read the current EQ off the DAC.
+
+Equal does not process audio, does not need the internet and has no accounts. It only talks to the DAC.
+
+**See the [guide](https://contoureq.app/guide/)**: a 6-minute film of the basics, with chapters, and the steps written out.
+
+## Supported hardware
+
+Nineteen DACs from nine makers. Every one of them was tested on real hardware before Equal enabled it.
+
+### EQ limits
+
+<!-- hw-limits:start -->
+
+| DAC | Bands | Filters | Gain | Q | Frequency | Preamp |
+|---|---|---|---|---|---|---|
+| CrinEar Protocol Micro | 8 | PK, LS, HS, LP, HP | -10 to +10 dB | 0.1 to 10 | 20 Hz to 20 kHz | -30 to 0 dB, whole dB |
+| CrinEar Protocol Max | 10 | PK, LS, HS, LP, HP | -12 to +12 dB | 0.1 to 10 (shelves up to 7.07) | 20 Hz to 20 kHz | -30 to 0 dB, whole dB |
+| FiiO KA15 | 10 | PK, LS, HS, LP, HP, BP, AP | -12 to +12 dB | 0.1 to 10 (shelves up to 7.07) | 20 Hz to 20 kHz | -24 to 0 dB, whole dB |
+| FiiO K13 R2R | 10 | PK, LS, HS, LP, HP, BP, AP | -24 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | -24 to +12 dB |
+| FiiO JadeAudio JA11 | 5 | PK, LS, HS, LP, HP | -12 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | -24 to 0 dB |
+| FiiO JadeAudio JIEZI | 10 | PK, LS, HS, LP, HP, BP, AP | -12 to +12 dB | 0.1 to 10 (shelves up to 7.07) | 20 Hz to 20 kHz | -12 to +12 dB, whole dB |
+| SnowSky Melody | 10 | PK, LS, HS, LP, HP, BP, AP | -12 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | -24 to 0 dB, whole dB |
+| SnowSky Tiny A | 10 | PK, LS, HS, LP, HP, BP, AP | -12 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | -12 to +12 dB, whole dB |
+| SnowSky RETRO NANO | 10 | PK, LS, HS, LP, HP | -12 to +12 dB | 0.25 to 8 | 20 Hz to 20 kHz | -12 to +12 dB, whole dB |
+| TRN Black Pearl | 10 | PK, LS, HS | -10 to +10 dB | 0.1 to 10 | 20 Hz to 20 kHz | -30 to 0 dB, whole dB |
+| TANCHJIM SPACE II | 10 | PK, LS, HS, LP, HP | -12 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | -30 to 0 dB, whole dB |
+| EPZ TP65 | 10 | PK, LS, HS | -10 to +10 dB | 0.1 to 10 | 20 Hz to 20 kHz | Read only: stays at the DAC's 0 dB |
+| Moondrop Dawn Pro 2 | 8 | PK, LS, HS, LP, HP | -18 to +12 dB | 0.1 to 10 | 20 Hz to 20 kHz | pre-gain, stored with the profile |
+| Moondrop Echo-A | 8 | PK, LS, HS, LP, HP | -10 to +10 dB | 0.1 to 10 | 20 Hz to 20 kHz | up to 0 dB |
+| Moondrop DUSK-SP | 9 | PK, LS, HS | -12 to +12 dB | 0.2 to 10 (shelves up to 5.02 at 12 dB of boost or cut) | 20 Hz to 20 kHz | none |
+| Moondrop CHU II DSP | 5 | PK, LS, HS | -12 to +12 dB (shelves -6 to +6 dB) | 0.1 to 10 (shelves 0.7 to 1.0) | 10 Hz to 20 kHz | none |
+| Kiwi Ears Allegro Mini | 5 | PK | -12 to +12 dB | 0.1 to 10 | 40 Hz to 20 kHz | none |
+| Kiwi Ears AD1 | 5 | PK, LS, HS | -12 to +12 dB (shelves -6 to +6 dB) | 0.2 to 10 (shelves 0.7 to 1.0) | 20 Hz to 20 kHz | none |
+| JCally JM12 | 5 | PK, LS, HS | -12 to +12 dB (shelves -6 to +6 dB) | 0.2 to 10 (shelves 0.7 to 1.0) | 20 Hz to 20 kHz | none |
+
+<!-- hw-limits:end -->
+
+PK = PEAK, LS = LOW SHELF, HS = HIGH SHELF, LP = LOW PASS, HP = HIGH PASS, BP = BAND PASS, AP = ALL PASS.
+The pass filters on the Micro, KA15, K13, Melody and Tiny A arrived in 1.6.0.
+
+### Slots, settings and testing
+
+<!-- hw-slots:start -->
+
+| DAC | USB ID | Chip / protocol | Kept in the DAC | DAC page | Tested |
+|---|---|---|---|---|---|
+| CrinEar Protocol Micro | `3302:C20F` | WalkPlay | 1 EQ | yes | developer + test rig |
+| CrinEar Protocol Max | `3302:43CC` | WalkPlay | 1 EQ | yes | developer + test rig |
+| FiiO KA15 | `2972:0104` | FiiO | 3 slots | yes | developer + test rig |
+| FiiO K13 R2R | `2972:0120` | FiiO | 10 slots | - | developer + test rig |
+| FiiO JadeAudio JA11 | `2972:0102` | FiiO | 1 EQ | yes | developer + test rig |
+| FiiO JadeAudio JIEZI | `2972:0151` | FiiO | 3 slots | yes | developer + test rig |
+| SnowSky Melody | `2972:0126` | FiiO | 3 slots | yes | developer + test rig |
+| SnowSky Tiny A | `2972:0147` | FiiO | 3 slots | yes | developer + test rig |
+| SnowSky RETRO NANO | `0A12:4007` | FiiO | 3 slots | - | developer + test rig |
+| TRN Black Pearl | `3302:43E8` | WalkPlay | 1 EQ | yes | developer + test rig |
+| TANCHJIM SPACE II | `3302:4381` | WalkPlay | 1 EQ | yes | developer + test rig |
+| EPZ TP65 | `3302:4325` | WalkPlay | 1 EQ | - | community tester |
+| Moondrop Dawn Pro 2 | `35D8:011D` | Moondrop | PEQ bank | read-only | developer + test rig |
+| Moondrop Echo-A | `3302:12C5` | WalkPlay | 1 EQ | - | developer + test rig |
+| Moondrop DUSK-SP | `35D8:1499` | Moondrop FreeDSP (gen 1) | 1 EQ | yes | developer |
+| Moondrop CHU II DSP | `31B2:0113` | KT Micro | 1 EQ | read-only | developer + test rig |
+| Kiwi Ears Allegro Mini | `31B2:0111` | KT Micro | 1 EQ | yes | developer + test rig |
+| Kiwi Ears AD1 | `3302:20E3` | KT Micro | 1 EQ | yes | developer + test rig |
+| JCally JM12 | `31B2:0111` | KT Micro | 1 EQ | yes | developer + test rig |
+
+<!-- hw-slots:end -->
+
+What the DAC pages hold:
+
+<!-- dac-pages:start -->
+
+- **Protocol Micro:** Since 1.8.1: MAX VOLUME, from -30 to 0 dB in whole dB. It lowers everything the Micro plays by that much, under the preamp of every profile; the preamp and the cut together stop at the Micro's floor of -30 dB. The DAC keeps it after unplugging. Equal remembers the value on this phone only: another phone or a reinstall shows 0 dB while the Micro still plays quieter.
+- **Protocol Max:** Since 1.7.0: FILTER (FAST-LL, FAST-PC, SLOW-LL, SLOW-PC, NON-OS), OUTPUT (CLASS H, CLASS AB), BALANCE, up to 15 steps to either side, and MIC GAIN, -15 to +15 dB. Each change is read back and stays after unplugging. There is no GAIN row: the Max's Eco / Boost switch sets the gain.
+- **KA15:** Since 1.6.0: VOLUME, VOLUME STEPS, BALANCE, FILTER, OUTPUT, DRE, BRIGHTNESS, SCREEN OFF, ROTATION and LANGUAGE; since 1.8.4 also USB AUDIO, UAC 1.0 or UAC 2.0. FACTORY RESET saves a copy of your USER slots, their names and the settings on the phone first.
+- **JadeAudio JA11:** Since 1.7.0: VOLUME (0 to 60) and IN-LINE MIC (OFF / ON); USB AUDIO is shown, read-only. Each change is read back. An IN-LINE MIC change makes the JA11 reconnect on USB, so Equal reads it once the JA11 is back.
+- **JadeAudio JIEZI:** Since 1.8.0: VOLUME, BALANCE and IN-LINE MIC; VOLUME STEPS and USB AUDIO are shown, read-only. Each change is read back.
+- **Melody:** Since 1.6.0: VOLUME, VOLUME STEPS, BALANCE, FILTER, GAIN, OUTPUT, DRE, IN-LINE MIC, LIGHT and BUTTONS; USB AUDIO is shown, read-only. FACTORY RESET saves a copy of your USER slots, their names and the settings on the phone first.
+- **Tiny A:** Since 1.6.0: VOLUME, VOLUME STEPS, BALANCE, IN-LINE MIC and LIGHT; USB AUDIO is shown, read-only.
+- **Black Pearl:** Since 1.6.4: FILTER (FAST-LL, FAST-PC, SLOW-LL, SLOW-PC, NON-OS), OUTPUT (CLASS H, CLASS AB), GAIN (LOW, HIGH) and BALANCE, up to 15 steps to either side. Each change is read back and stays after unplugging.
+- **SPACE II:** Since 1.8.0: FILTER (FAST-LL, FAST-PC, SLOW-LL, SLOW-PC, NON-OS), OUTPUT (CLASS AB, CLASS H), GAIN (LOW, HIGH), BALANCE, up to 15 steps to either side, and MIC GAIN, -15 to +15 dB. Since 1.8.1: DRE (OFF, ON) and VOLUME, the DAC's own volume from 0 to 60. Each change is read back and stays after unplugging.
+- **Dawn Pro 2:** EQ INDEX, GLOBAL GAIN and PRE GAIN, read-only. The DAC ignores a GLOBAL GAIN write.
+- **DUSK-SP:** Since 1.7.0: PRESET, six buttons for CUSTOM EQ and the cable's five presets (DUSK-DEFAULT, DUSK-V, DUSK-HARMAN, DUSK-BASS+, DUSK-DIFFUSE-TILTED). A tap switches the cable at once and is read back, and the EQ page shows the curve of the preset you picked, from the values Crinacle, who co-tuned the DUSK, published. The choice lasts until the cable is unplugged.
+- **CHU II DSP:** Since 1.8.4: the EQ switch (OFF / ON) and GLOBAL GAIN, read-only. Both were written and read back on the developer's unit, but their effect on the sound is not measured yet. A send turns the EQ switch ON if it is OFF.
+- **Allegro Mini:** Since 1.6.0: the EQ switch (OFF / ON) and GLOBAL GAIN from -18 to +3 dB in 1.5 dB steps. Each change is read back and stays after unplugging. HOLD TO SEND leaves the switch where it is.
+- **AD1:** Since 1.8.0: the EQ switch (OFF / ON) and GLOBAL GAIN from -18 to +3 dB in 1.5 dB steps. Each change is saved and read back once the AD1 is back on USB. A send turns the EQ switch ON if it is OFF.
+- **JM12:** Since 1.7.0: the EQ switch (OFF / ON) and GLOBAL GAIN from -18 to +3 dB in 1.5 dB steps. Each change is saved and read back once the JM12 is back on USB. A send turns the EQ switch ON if it is OFF.
+
+<!-- dac-pages:end -->
+
+FACTORY RESET on the KA15 and Melody first saves a copy of the USER slots, their names and the settings on the
+phone, then resets the DAC, shows what changed and offers WRITE THE SAVED COPY BACK. After a reset you unplug the
+Melody and plug it back in; Equal waits for that with no time limit (STOP WAITING ends the wait).
+
+### How we test a DAC
+
+A DAC is enabled in Equal only after it passed these steps on real hardware. Others stay off until someone
+confirms one.
+
+1. **Research.** We start from the maker's own app and public sources, and keep every limit (bands, gain, Q,
+   preamp) inside what the maker's app allows.
+2. **Read first, back up, then write.** On a computer, the DAC is read in full and every slot is backed up before
+   the first write. Writes go only to user slots, never to factory presets or bypass. After every write the DAC
+   is read back and compared, and the DAC is turned off and on to check the EQ survives. At the end the original
+   state is written back.
+3. **Equal on a phone.** A full profile is sent with HOLD TO SEND, read back from the DAC and checked after
+   unplugging.
+4. **Measured on a test rig** (where the table says so). The DAC's analog output is recorded through an audio
+   interface while a frequency sweep plays, with the EQ off and on, and the result is compared with the curve
+   Equal shows. This is how we found the KA15 shelf Q, the K13 PEAK Q and the 93 750 Hz of the Micro and Echo-A
+   (notes below); Equal now compensates for them.
+
+Bug reports and confirmations from users of a DAC we do not own count too, as for the Protocol Max, and the EPZ TP65 came in that way: its owner ran test versions and sent back the logs. The
+protocol notes and measurements are in [`research/protocol/PROTOCOL.md`](research/protocol/PROTOCOL.md).
+
+### Notes per DAC
+
+<details>
+<summary><b>CrinEar Protocol Micro</b></summary>
+
+Since 1.6.0 the filters are computed for the 93 750 Hz the DAC's DSP runs at (before, every filter played about
+2% too low). The DAC accepts a positive preamp but does not get louder, so Equal offers none. Since 1.8.1 the
+DAC page has MAX VOLUME, -30 to 0 dB in whole dB: a fixed cut under every profile's preamp (the two together stop at -30 dB), which the Micro keeps
+after unplugging (measured on the test rig: the level follows it 1:1 to -30 dB). Equal remembers the value on
+the phone that set it; another phone or a reinstall shows 0 dB while the Micro still plays quieter. Its other
+settings, hardware volume and reset are not supported: they would need the maker's own tool (WalkPlay), which
+Equal has no access to.
+</details>
+
+<details>
+<summary><b>CrinEar Protocol Max</b></summary>
+
+PEAK, LOW SHELF and HIGH SHELF are native filters, computed and sent by the app, on 10 bands. Tested by the
+developer on a real Protocol Max and on a test rig (November 2026, firmware 1.4). Large HIGH SHELF boosts at lower
+frequencies don't fit the Max's filter format; since 1.4.0 Equal refuses them with a message instead of sending
+them.
+</details>
+
+<details>
+<summary><b>FiiO KA15</b></summary>
+
+Pick USER1, USER2 or USER3 above HOLD TO SEND; Equal writes the profile to that slot and names the slot after it
+(up to 7 letters and digits). Long-press a slot to rename it. The KA15 answers only while audio is streaming to
+it, so Equal plays a silent stream to it while it reads or writes (no audio focus, your music keeps playing).
+The KA15 plays its shelf filters with a Q 1.41 times lower than the value it stores, and every USER preset 12 dB
+quieter than EQ off. Since 1.3.3 Equal compensates both, so the curve and preamp you see are what it plays
+(measured on the device, see `research/protocol/PROTOCOL.md`). The FiiO app shows the stored values, so its shelf
+Q and preamp look higher. Since 1.6.0 a Q just outside the range is read instead of blocking the slot.
+Since 1.8.4 Equal also works with the KA15 set to UAC 1.0, where it shows up as `2972:0103`, and its DAC page
+switches USB AUDIO between UAC 1.0 and UAC 2.0: the KA15 drops off USB and comes back in the other mode within about a
+second, Android asks for USB access again, and Equal reads the setting back. The EQ, the slots and their names stay
+as they were.
+</details>
+
+<details>
+<summary><b>FiiO K13 R2R</b></summary>
+
+Desktop DAC/amp. Pick USER1 to USER10 above HOLD TO SEND; Equal writes the profile to that slot and makes it the
+active one. The slots keep their USER names (Equal does not rename K13 slots). The K13 always holds ten bands, so
+a shorter profile is filled up with flat 0 dB bands. Writes are paced 300 ms apart, so a send takes about five
+seconds: faster writes read back fine but did not survive turning the K13 off. BYPASS and the stock presets are
+chosen on the K13 itself. The K13 plays a PEAK with its Q divided by the square root of 2, so since 1.6.0 Equal
+writes Q x 1.41 and the PEAK plays as set. The K13 has no DAC page yet.
+</details>
+
+<details>
+<summary><b>FiiO JadeAudio JA11</b></summary>
+
+USB name `JadeAudio JA11`. The JA11 has one user slot, USER1: Equal always writes the profile there and makes it
+the active one, so there is no slot to pick, and the JA11's own presets stay as they are. After each save the JA11
+drops off USB for about two seconds and comes back on its own; Android may ask for USB access again. BAND PASS and
+ALL PASS are not offered (BAND PASS plays flat).
+</details>
+
+<details>
+<summary><b>FiiO JadeAudio JIEZI</b></summary>
+
+USB name `JadeAudio JIEZI`. Pick USER1, USER2 or USER3 above HOLD TO SEND; Equal writes the profile to that slot,
+reads it back and makes it the active one. The slot names are read from the DAC, and a name you give a slot is
+written to it. The JIEZI always holds ten bands (devicePEQ lists five), so a shorter profile is filled up with flat
+0 dB bands. Shelves play as set (Q written x 1.41, like on the Tiny A). On the DAC page VOLUME, BALANCE and IN-LINE
+MIC can be changed; VOLUME STEPS and USB AUDIO are shown read-only.
+</details>
+
+<details>
+<summary><b>SnowSky Melody</b></summary>
+
+Pick USER1, USER2 or USER3 above HOLD TO SEND; Equal writes the profile to that slot, checks it and makes it the
+active one. The Melody always holds ten bands, so a shorter profile is filled up with flat 0 dB bands. Since 1.6.0
+shelves play as set (Q written x 1.41, like on the KA15).
+</details>
+
+<details>
+<summary><b>SnowSky Tiny A</b></summary>
+
+The same as the Melody: USER1, USER2 or USER3, ten bands, shelves with Q x 1.41. It has no factory reset in
+Equal: the DAC (firmware 1.2.0) ignores the command.
+</details>
+
+<details>
+<summary><b>SnowSky RETRO NANO</b></summary>
+
+USB name `RETRO NANO`, on the USB vendor ID `0A12` rather than FiiO's, so Equal recognises it by the name. Use it
+in one of its USB modes: in Bluetooth mode it leaves USB. Pick USER1, USER2 or USER3 above HOLD TO SEND; Equal
+keeps the slot names in the app. It always holds ten bands, Q goes from 0.25 to 8 (the DAC refuses other values),
+and BAND PASS and ALL PASS are not offered (BAND PASS plays flat). On Close EQ Equal shows that no EQ is active;
+the first send switches it to the USER slot. The RETRO NANO answers no settings reads over USB, so it has no DAC
+page.
+</details>
+
+<details>
+<summary><b>TRN Black Pearl</b></summary>
+
+**Plug your headphones into the Black Pearl first:** without headphones it does not show up on USB at all, so
+Equal shows NO DAC. PEAK, LOW SHELF and HIGH SHELF are native filters. Every send is read back and stays in the
+DAC after unplugging, preamp included. Since 1.6.0 shelves play as set (Q written x 1.41). Since 1.6.4 the DAC
+page has the settings the WalkPlay web tool offers for the Black Pearl: FILTER, OUTPUT, GAIN and BALANCE. Each
+change is read back and stays after unplugging. The WalkPlay web tool sets the preamp to 0 dB every time it
+connects, so after using it, send your profile from Equal again. LOW PASS, HIGH PASS, hardware volume and reset
+are not supported yet.
+</details>
+
+<details>
+<summary><b>TANCHJIM SPACE II</b></summary>
+
+USB name `TANCHJIM-SPACE II`, on WalkPlay's scheme 16 like the Protocol Max and the Black Pearl. PEAK, LOW SHELF,
+HIGH SHELF, LOW PASS and HIGH PASS on 10 bands, preamp -30 to 0 dB in whole dB. Every band and the preamp are read
+back after a send, and the EQ stays after unplugging. Cuts to -12 dB and boosts to +9 dB were measured on the test
+rig (firmware 1.2); larger boosts were written and read back but not measured. The DAC page has FILTER, OUTPUT
+(CLASS AB, CLASS H, named as in the Tanchjim app since 1.8.1), GAIN, BALANCE, MIC GAIN and, since 1.8.1, DRE and
+VOLUME (the DAC's own volume, 0 to 60, which does not follow the phone's volume buttons), each read back and kept
+after unplugging; the SPACE II has no physical gain switch, so GAIN stays too. The DAC page was checked on a phone
+on firmware 1.3. A UAC 1.0 / 2.0 switch (no command is known; the Tanchjim app 2.5.8.1 does not offer one either)
+and a reset are not supported.
+</details>
+
+<details>
+<summary><b>EPZ TP65</b></summary>
+
+USB `3302:4325`, on WalkPlay's scheme 16 like the SPACE II. PEAK, LOW SHELF and HIGH SHELF on 10 bands,
+-10 to +10 dB, Q 0.1 to 10, 20 Hz to 20 kHz: these ranges are the WalkPlay catalog's for this chip family, and on
+the tested unit PEAK was written from -6 to +1 dB and both shelves at -6 dB. Every band is read back after a send, and
+the EQ stayed after unplugging on the tested unit. One EQ, no slots. Tested by a TP65 owner on their own unit
+(firmware 0.4) with test versions of Equal in November 2026, not by the developer and not on the test rig;
+nothing was measured. The preamp is read only: Equal reads it (0 dB on the tested unit) but does not write it
+yet, so a profile whose preamp is not 0 dB is not sent, such as AUTO with any boost or an imported file (AutoEQ
+and others) with a negative preamp; Equal says why. Use cuts instead of boosts, or switch AUTO off and set the
+preamp to 0 dB (boosts then have no headroom and may clip). No DAC page, LOW PASS, HIGH PASS or reset.
+</details>
+
+<details>
+<summary><b>Moondrop Dawn Pro 2</b></summary>
+
+USB name `DAWN PRO2`. Equal sends the same frames as Moondrop's own tool (Moondrop Hub) to the DAC's active PEQ
+bank, reads them back, and never writes over a factory preset. The DAC must have its custom EQ (tuning mode)
+switched on; according to Moondrop it is off after every plug-in and is toggled by holding both volume buttons for
+2 seconds. A Dawn Pro 2 that reports the name `DAWN PRO 2` (with a space) is a different version and is not
+supported. Measured on the test rig on 25.10.2026.
+</details>
+
+<details>
+<summary><b>Moondrop Echo-A</b></summary>
+
+USB name `ECHO-A`. HIGH SHELF is made from a LOW SHELF and the preamp as on the Micro, so its gain goes in whole dB
+and Equal may lower the preamp to fit it (for example -6 to -9). The filters are computed for 93 750 Hz, like
+the Micro's. Every send is read back. A positive preamp, settings, hardware volume and reset are not supported
+yet.
+</details>
+
+<details>
+<summary><b>Moondrop DUSK-SP</b></summary>
+
+A DSP cable with 2-pin IEM plugs, USB name `DUSK-SP`. Equal writes the profile to its CUSTOM EQ and never writes
+over the cable's five Moondrop presets. After each send the cable restarts, which takes about a second. After every
+plug-in it plays its DUSK-DEFAULT preset while your CUSTOM EQ stays stored: the button at the bottom of the EQ page
+then shows the preset that is playing, and a tap on it opens the DAC page, where CUSTOM EQ switches back; a send
+switches back too. Tested on the developer's own cable but not measured on the test rig, which cannot take 2-pin
+plugs, so the sound was checked by ear.
+</details>
+
+<details>
+<summary><b>Moondrop CHU II DSP</b></summary>
+
+IEMs with a DSP in the USB-C cable, USB name `Chu2 DSP`, on the KT Micro protocol of the JM12 and the AD1 (the chip
+is the Allegro Mini's KT_0211L). 5 bands, PEAK at -12 to +12 dB and Q 0.1 to 10, LOW SHELF and HIGH SHELF at -6 to
++6 dB and Q 0.7 to 1.0, 10 Hz to 20 kHz, no preamp. Reviews of Moondrop Link give 5 bands from 40 Hz at -12 to
++3 dB; on the test rig the shelves, the low bands and boosts up to +9 dB played as Equal draws them, within 0.3 dB
+(a PEAK at 18 kHz and Q 2 played up to 0.8 dB wider on its sides), and +12 dB was written and read back but not
+played. Unlike the Allegro Mini, AD1 and JM12, it works out its filters for the 48 kHz stream it plays, so each band
+is written at the frequency shown (a player that forces 44.1 kHz would shift every band about 8% down). After each
+save it drops off USB for about 1.5 seconds and comes back on its own; Android may ask for USB access again. A send
+turns its EQ switch on; the EQ switch and GLOBAL GAIN are on the DAC page, read-only for now. Tested by the developer
+on hardware and on the test rig in November 2026.
+</details>
+
+<details>
+<summary><b>Kiwi Ears Allegro Mini</b></summary>
+
+USB name `Kiwi Ears-Allegro Mini`. A profile with more bands, other filter types or a preamp has to be changed
+before it can be sent; Equal says why. The DAC works out its filters as if the stream ran at 24 kHz, so Equal
+assumes the usual 48 kHz USB stream and writes the frequency converted for it (a player that forces 44.1 kHz
+shifts every band about 8% down). The Allegro Mini drops off USB for about a second after each save, and Equal
+waits for it.
+</details>
+
+<details>
+<summary><b>Kiwi Ears AD1</b></summary>
+
+USB name `AD1`, on a WalkPlay vendor ID, but it speaks the KT Micro protocol of the JM12 and behaves like it: 5
+bands, PEAK at -12 to +12 dB and Q 0.2 to 10, LOW SHELF and HIGH SHELF at -6 to +6 dB and Q 0.7 to 1.0, no preamp.
+A new AD1 comes with its EQ switched off; the first send switches it on. After each save it drops off USB for about
+a second and comes back on its own; Android may ask for USB access again. It works out its filters as if the stream
+ran at 24 kHz, so Equal writes the frequencies converted for the usual 48 kHz stream.
+</details>
+
+<details>
+<summary><b>JCally JM12</b></summary>
+
+USB name `KT02H20 HIFI Audio`, on the same USB ID as the Allegro Mini; Equal tells them apart by the name. A new
+JM12 comes with its EQ switched off; the first send switches it on. After each save it drops off USB for about one
+to three seconds and comes back on its own; if it doesn't, Equal asks you to unplug it and plug it back in. Like
+the Allegro Mini, it works out its filters as if the stream ran at 24 kHz, so Equal writes the frequencies
+converted for the usual 48 kHz stream.
+</details>
+
+Equal is unofficial and not affiliated with CrinEar, FiiO, SnowSky, TRN, Moondrop, Kiwi Ears, JCally, Tanchjim or EPZ. Other WalkPlay, FiiO,
+Moondrop and KT Micro DACs are possible later (see `ROADMAP.md`); they are not enabled until someone confirms one
+on real hardware.
+
+Needs Android 9 or newer and a phone with USB host (USB OTG) support.
+
+## At a glance
+
+Two pages, switched with the bar at the bottom or by swiping: **EQ** and **LIBRARY**. A DAC with its own settings
+gets a third page, **DAC**, in front of them.
+
+- **EQ** edits the current profile: drag, tap, double-tap and pinch band nodes on the graph; PEAK, LOW
+  SHELF and HIGH SHELF filters, plus HIGH PASS, LOW PASS, BAND PASS and ALL PASS on the DACs that have them (Equal
+  shows only the types your DAC takes); FREQ, GAIN and Q sliders that are fine when you drag slowly and cover the
+  whole range when you drag fast; tap any number to type it; tap the selected band chip again to bypass or
+  delete the band, or delete it with the minus chip; PREAMP as a slider with an AUTO anti-clipping chip; A/B to hear the curve off and on at the same volume (the preamp stays; Protocol Micro only for now).
+- **HOLD TO SEND** (0.7 s hold) writes the profile to the DAC, reads it back, compares every register and
+  only then saves it to the DAC's memory. The button then shows ON DAC, and the profile is saved. HOLD TO SEND,
+  its caption and the slot picker sit in a fixed footer, and messages appear under the header, so they never
+  cover the button. A send that is interrupted leaves SEND INTERRUPTED, and the DAC is read again when you plug it back in.
+- **DAC** (Protocol Micro, Protocol Max, KA15, JadeAudio JA11, JadeAudio JIEZI, Melody, Tiny A, Black Pearl, SPACE II, Dawn Pro 2, DUSK-SP, CHU II DSP, Allegro Mini, AD1, JM12): the DAC's own settings, only the ones that DAC has
+  (VOLUME, BALANCE, FILTER and the rest); USB AUDIO (UAC) is only shown, except on the KA15, where it can be switched. The header shows the sample rate and
+  the firmware. **FACTORY RESET** (KA15, Melody) first reads the USER slots, their names and the settings and
+  saves them on the phone, then resets the DAC, shows what changed and offers WRITE THE SAVED COPY BACK.
+- **USER slots** (KA15, K13 R2R, JadeAudio JIEZI, Melody, Tiny A, RETRO NANO): tap a slot to switch the DAC to it and see the EQ it holds. If
+  that EQ is already in the Library, Equal opens that profile; if not, it adds it as a new one. After you plug the
+  DAC in, Equal reads every USER slot and goes back to the one that was playing. **FROM DAC** (the + card in the
+  Library) saves what the DAC holds right now as a new profile.
+- **Undo and redo** work like Ctrl+Z: one touch is one step, up to 100 steps per profile, kept after closing
+  the app. **CLEAR EQ** leaves one flat band and is an undo step too.
+- **LIBRARY** keeps your profiles: tap to open, long-press to rename, change the icon, duplicate or share.
+  Every card shows the profile's SAVED version, and the EQ page edits a working copy, so CLEAR EQ never empties
+  the card. Swipe a card right to SAVE or RESTORE the saved version (a full swipe right saves); swipe it left to
+  archive or delete, with UNDO. New profiles start flat, come from the clipboard or a .txt file
+  (Equalizer APO, AutoEQ, squig.link or graph.hangout.audio parametric text, or EQ by Ear JSON; Equal also
+  shows up in Open with and Share for .txt files) or are read from the DAC. SAVE .TXT saves a profile as a
+  file in the squig.link format. A user loaded that file in Topping's web interface (DX1ii): the peaking and
+  shelf filters and the preamp came through.
+- **BACKUP**, at the bottom of the Library, saves every profile to one file; **RESTORE FROM BACKUP** (the + card) adds back the missing ones.
+- **PREAMP** moves in whole dB on a DAC that keeps whole dB only (the "whole dB" rows in the table above), so the
+  number on screen is the number the DAC holds.
+
+On the Protocol Micro and the Echo-A, a HIGH SHELF band is sent as a mirrored LOW SHELF plus preamp, which gives exactly
+the same curve shape (the maths is in `android/core/src/main/kotlin/com/equal/core/Device.kt`).
+The other DACs have native shelf filters, except the Allegro Mini, which takes PEAK only.
+
+## Safety
+
+Equal writes to the DAC only when you hold HOLD TO SEND (or change a setting on the DAC page). It
+sends only commands documented in `research/protocol/PROTOCOL.md`, checked on a real device, and verifies
+every write by reading it back. Every value is rounded toward quieter, never louder, and a band or preamp the
+DAC can't store as asked is refused before anything is sent. Still, this is an unofficial tool talking to hardware: use it at your own
+risk (see the warranty disclaimer in `LICENSE`).
+
+## Install
+
+**Step-by-step instructions: [contoureq.app/install](https://contoureq.app/install/)**
+
+- **[Google Play](https://play.google.com/store/apps/details?id=com.equal)**: install it like any other app; Google Play keeps it up to date.
+- **[Obtainium](https://obtainium.imranr.dev/)** (recommended, updates itself): in Obtainium tap Add app and
+  paste `https://github.com/kalhydra6-wq/equal`, or on your phone tap
+  [Add Equal to Obtainium](https://contoureq.app/install/#obtainium).
+- **APK**: download `equal-<version>.apk` from the [latest release](../../releases/latest) and open it on
+  your phone (Android asks you to allow installs from that source).
+
+Every official build is signed by the same key: package `com.equal`, certificate
+SHA-256 `C8:C8:CA:EA:76:16:28:ED:9D:50:5F:F0:73:42:EE:5E:A0:D4:66:A4:AD:71:8D:0D:B0:77:42:2B:A3:F7:E6:01`
+(CN=Chronosaur). Each release also lists the APK's SHA-256. The [guide](https://contoureq.app/guide/)
+takes it from there.
+
+## Build
+
+Requirements: JDK 21 and the Android SDK (platform 37.2, build-tools 36 or newer).
+
+```
+cd android
+./gradlew :core:test            # protocol and codec parity test
+./gradlew :app:assembleRelease  # unsigned release APK in app/build/outputs/apk/release/
+./gradlew :app:assemblePerf     # review build (package ...equal.perf, debug-signed, profileable)
+```
+
+`android/wsl-build.sh` wraps the same tasks for Linux / WSL with the paths from `android/toolchain.env`
+(copy `toolchain.env.example`). The release APK is unsigned unless you pass your own key, see
+`android/app/build.gradle.kts`.
+
+Code layout:
+- `android/core` - pure Kotlin/JVM: profile model, DSP, text codecs, the WalkPlay (Protocol Micro, Protocol Max, TRN Black Pearl, TANCHJIM SPACE II, EPZ TP65, Moondrop Echo-A), FiiO (KA15, K13 R2R, JadeAudio JA11 and JIEZI, SnowSky Melody, Tiny A and RETRO NANO), Moondrop (Dawn Pro 2), Moondrop gen 1 (DUSK-SP) and KT Micro (Kiwi Ears Allegro Mini and AD1, JCally JM12, Moondrop CHU II DSP) device protocols, and the device catalog generated from the records in `devices/`;
+- `android/app` - the Jetpack Compose app, USB HID transport, storage;
+- `research/protocol` - protocol notes, Python reference tools and the device captures the parity test
+  checks against.
+
+## Privacy
+
+Equal has no internet permission, no analytics and no accounts. Profiles stay on the phone. See
+`PRIVACY.md`.
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports from DACs Equal does not support yet (WalkPlay, FiiO,
+Moondrop or KT Micro based). Read
+`CONTRIBUTING.md` first.
+
+## Licence and credits
+
+Equal is licensed under the Apache License, Version 2.0 (`LICENSE`).
+
+The WalkPlay and FiiO protocols and the biquad coefficient maths are ported from
+[devicePEQ](https://github.com/jeromeof/devicePEQ) by Jerome O'Flaherty (0BSD). The TRN Black Pearl write sequence follow
+[FreeDSP-Studio](https://github.com/EffectiveEquivalent/FreeDSP-Studio) by EffectiveEquivalent (MIT). Every third-party
+component and its licence is listed in `THIRD_PARTY_NOTICES.md`; attributions are in `NOTICE`. In the app,
+all of this is under **ABOUT & LICENCES** at the bottom of the Library.
+
+Equal is an unofficial project, not affiliated with or endorsed by CrinEar, FiiO, SnowSky, TRN, Moondrop, Kiwi Ears, JCally, Tanchjim, EPZ or any other brand. CrinEar,
+Protocol Micro, Protocol Max, FiiO, JadeAudio, KA15, K13, JA11, JIEZI, SnowSky, Melody, Tiny A, RETRO NANO, TRN, Black Pearl, Tanchjim, SPACE II, EPZ, TP65, Moondrop, Dawn Pro 2, Echo-A, DUSK-SP, CHU II DSP, Kiwi Ears, Allegro Mini, AD1, JCally, JM12, KT Micro, WalkPlay and other product names belong to their owners
+and are used only to say what Equal works with. Google Play and the Google Play logo are trademarks of Google LLC.
