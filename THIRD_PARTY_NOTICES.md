@@ -65,7 +65,7 @@ adapted from Amla's `CrashLogger.kt` and `AboutScreen.kt`, and the five-point pr
 into parametric PEAK bands here). The local appearance choices (forced dark / AMOLED and six accents) in
 `android/app/src/main/kotlin/com/equal/model/AppearancePrefs.kt` and the mode/accent parts of
 `android/app/src/main/kotlin/com/equal/ui/sheets/AppSheets.kt` follow Amla's `Theme.kt` and `AppearanceSettings.kt`.
-No audio-effects code was taken on `main` (Equal there still does not process audio). The `amla-full-port` branch additionally adapts Amla's effect-chain math (`EqChainMath.kt`), FFT/spectrum/loudness helpers, the gear locker and sound-event log, and a simplified version of its phone-side `AudioEngine`/`AudioDeviceDetector` into `com.equal.audio`; those are opt-in and local-only.
+No audio-effects code was taken on `main` (Equal there still does not process audio). The `amla-full-port` branch additionally adapts Amla's effect-chain math (`EqChainMath.kt`), FFT/spectrum/loudness helpers, the gear locker and sound-event log, and a simplified version of its phone-side `AudioEngine`/`AudioDeviceDetector` into `com.equal.audio`; those are opt-in and local-only. The branch also ports Amla's native C++ EQ/limiter engine, its JNI surface, Media3 `AudioProcessor`, adapter and foreground player service into `com.equal.player` and `android/app/src/main/cpp` (names changed to `equal-engine`); the player reads only audio files the person picks.
 
     MIT License
 

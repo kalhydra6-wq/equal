@@ -380,6 +380,15 @@
     <string name="visual_start">开始</string>
     <string name="visual_stop">停止</string>
     <string name="visual_db">低频段：%1$d dB</string>
+    <!-- 可选本地音乐播放器与原生 DSP（仅此分支） -->
+    <string name="player_title">播放器</string>
+    <string name="player_no_file">尚未打开音频文件</string>
+    <string name="player_open">打开音频文件</string>
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_bypass">旁通原生 DSP</string>
+    <string name="player_presets">套用预设</string>
+    <string name="player_gain">限幅器：%1$.1f dB</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

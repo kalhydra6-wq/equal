@@ -35,6 +35,8 @@ android {
     // Compose BOM 2026.09.00 (compose 1.12.1, lifecycle 2.11.0) requires compiling against API 37; targetSdk stays 36.
     compileSdk = 37
     compileSdkMinor = 2
+    // amla-full-port only: the optional native DSP library (see src/main/cpp).
+    ndkVersion = "27.3.13750724"
 
     defaultConfig {
         applicationId = "com.equal"
@@ -43,6 +45,11 @@ android {
         // v0.2 (versionCode 2) is on the Pixel; `install -r` refuses a lower code, and keeps the data only on update.
         versionCode = 49
         versionName = "1.8.5" // literal: F-Droid reads it for update checks
+        externalNativeBuild {
+            cmake {
+                cppFlags += "-std=c++17"
+            }
+        }
     }
 
     signingConfigs {
@@ -122,6 +129,13 @@ android {
         getByName("cn").kotlin.srcDir("src/release/kotlin")
         // Review preview of the Chinese edition (see cnPreview above): a build type's resources beat main's, so these words win
         if (cnPreview) getByName("perf").res.srcDir("src/cn/res")
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
     }
 
     // No AGP dependency-info block in the APK signature (it is encrypted for Google Play only; F-Droid rejects it).
@@ -245,4 +259,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.compose)
+    // amla-full-port only: the local music player and its native audio processor.
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
 }

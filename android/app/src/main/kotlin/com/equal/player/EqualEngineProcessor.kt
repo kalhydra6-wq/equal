@@ -1,0 +1,135 @@
+package com.equal.player
+
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.util.UnstableApi
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * Media3 audio processor backed by the native Equal Engine, adapted from Amla
+ * (MIT, kalhydra6-wq), see THIRD_PARTY_NOTICES.md.
+ *
+ * Until an EQ is applied the processor stays bypassed and copies audio with zero
+ * allocations — no GC stutter, no DSP artefacts. When active, reusable scratch
+ * buffers keep the audio callback allocation-free; the native side owns the
+ * biquad state and the always-on limiter.
+ */
+@UnstableApi
+class EqualEngineProcessor : BaseAudioProcessor() {
+
+    private var handle: Long = if (engineAvailable()) {
+        runCatching { nativeCreate() }.getOrNull() ?: 0L
+    } else {
+        0L
+    }
+
+    @Volatile
+    private var bypassed = true
+
+    private var encoding: Int = C.ENCODING_PCM_16BIT
+    private var channels: Int = 1
+    private var sampleRate: Int = 48_000
+
+    private var scratchBytes = ByteArray(0)
+    private var scratchFloats = FloatArray(0)
+    private var floatView: ByteBuffer? = null
+
+    /** True when the native library loaded and an engine instance was created. */
+    val available: Boolean get() = handle != 0L
+
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+        encoding = inputAudioFormat.encoding
+        channels = inputAudioFormat.channelCount.coerceAtLeast(1).coerceAtMost(8)
+        sampleRate = inputAudioFormat.sampleRate
+        if (handle != 0L) {
+            runCatching { nativeConfigure(handle, sampleRate, channels) }
+        }
+        return inputAudioFormat
+    }
+
+    override fun queueInput(inputBuffer: ByteBuffer) {
+        val byteCount = inputBuffer.remaining()
+        if (byteCount <= 0) return
+        val output = replaceOutputBuffer(byteCount)
+
+        // Fast path: pure copy, no allocation, no JNI, no DSP.
+        if (bypassed || handle == 0L) {
+            output.put(inputBuffer)
+            output.flip()
+            return
+        }
+
+        if (scratchBytes.size < byteCount) {
+            scratchBytes = ByteArray(byteCount)
+        }
+        val bytes = scratchBytes
+        inputBuffer.get(bytes, 0, byteCount)
+
+        when (encoding) {
+            C.ENCODING_PCM_16BIT -> {
+                val bytesPerFrame = channels * 2
+                nativeProcess16(handle, bytes, byteCount / bytesPerFrame)
+            }
+
+            C.ENCODING_PCM_FLOAT -> {
+                val samples = byteCount / 4
+                if (scratchFloats.size < samples) {
+                    scratchFloats = FloatArray(samples)
+                }
+                val floats = scratchFloats
+                var view = floatView
+                if (view == null || view.capacity() < byteCount) {
+                    view = ByteBuffer.allocate(byteCount).order(ByteOrder.nativeOrder())
+                    floatView = view
+                }
+                view.clear()
+                view.put(bytes, 0, byteCount)
+                view.rewind()
+                view.asFloatBuffer().get(floats, 0, samples)
+                nativeProcessFloat(handle, floats, byteCount / (channels * 4))
+                val out = view.asFloatBuffer()
+                out.clear()
+                out.put(floats, 0, samples)
+                view.position(0)
+                view.get(bytes, 0, byteCount)
+            }
+        }
+
+        output.put(bytes, 0, byteCount)
+        output.flip()
+    }
+
+    fun setEq(frequencies: FloatArray, gains: FloatArray, q: Float) {
+        if (handle == 0L) return
+        val count = minOf(frequencies.size, gains.size)
+        if (count == 0) return
+        runCatching {
+            nativeSetEq(handle, count, frequencies.copyOf(count), gains.copyOf(count), q)
+        }
+    }
+
+    fun setBypass(bypass: Boolean) {
+        bypassed = bypass
+        if (handle == 0L) return
+        runCatching { nativeSetBypass(handle, bypass) }
+    }
+
+    fun setRampMs(ms: Float) {
+        if (handle == 0L) return
+        runCatching { nativeSetRampMs(handle, ms) }
+    }
+
+    fun gainReductionDb(): Float =
+        if (handle == 0L || bypassed) 0f else runCatching { nativeGainReductionDb(handle) }.getOrDefault(0f)
+
+    fun isBypassed(): Boolean = bypassed
+
+    fun release() {
+        if (handle != 0L) {
+            runCatching { nativeRelease(handle) }
+            handle = 0L
+        }
+    }
+}

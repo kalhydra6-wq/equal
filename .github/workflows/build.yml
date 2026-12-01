@@ -35,6 +35,8 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+          # amla-full-port: the optional native DSP library and its CMake build
+          sdkmanager "ndk;27.3.13750724" "cmake;3.31.6"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew

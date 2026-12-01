@@ -179,6 +179,8 @@ interface LibraryActions {
     fun phoneEq()
     /** The optional live spectrum screen from Amla. */
     fun visual()
+    /** The optional local music player from Amla. */
+    fun player()
     /** BACKUP: the whole library to one file, through the system save dialog. */
     fun backup()
     /** REPORT THIS DAC: the sheet for a USB audio device Equal does not support (the NEW DAC pill and card). */
@@ -532,6 +534,7 @@ fun LibraryScreen(
                         onSoundLog = { openId = null; actions.soundLog() },
                         onPhoneEq = { openId = null; actions.phoneEq() },
                         onVisual = { openId = null; actions.visual() },
+                        onPlayer = { openId = null; actions.player() },
                         onAbout = { openId = null; actions.licences() },
                     )
                 }
@@ -587,7 +590,7 @@ private fun FootButtonRow(text: String, tag: String, onClick: () -> Unit) {
  * like FILTER on the DAC page, rows like those of the DAC page - and under it the ABOUT line.
  */
 @Composable
-private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onGear: () -> Unit, onSoundLog: () -> Unit, onPhoneEq: () -> Unit, onVisual: () -> Unit, onAbout: () -> Unit) {
+private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onGear: () -> Unit, onSoundLog: () -> Unit, onPhoneEq: () -> Unit, onVisual: () -> Unit, onPlayer: () -> Unit, onAbout: () -> Unit) {
     val c = pal
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = Grid.GROUP).lift(BLOCK, Lift.CARD).background(c.surface, BLOCK).testTag("library_foot")) {
@@ -606,6 +609,8 @@ private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Un
             FootButtonRow(stringResource(R.string.phoneeq_title), "phone_eq", onPhoneEq)
             FootHairline()
             FootButtonRow(stringResource(R.string.visual_title), "visualizer", onVisual)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.player_title), "player", onPlayer)
             FootHairline()
             UsbAttachRow(optionW)
             FootHairline()
