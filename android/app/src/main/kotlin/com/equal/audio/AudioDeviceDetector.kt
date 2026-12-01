@@ -49,7 +49,6 @@ class AudioDeviceDetector(context: Context) {
         AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Wired"
         AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Speaker"
         AudioDeviceInfo.TYPE_HDMI, AudioDeviceInfo.TYPE_HDMI_ARC -> "HDMI"
-        AudioDeviceInfo.TYPE_LINE_OUT -> "Line out"
         else -> "Other"
     }
 

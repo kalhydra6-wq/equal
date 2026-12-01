@@ -27,7 +27,7 @@ class SpectrumMathTest {
         // Bin 200 is about 8.6 kHz -> Treble (index 5).
         var best = 0
         for (i in levels.indices) if (levels[i] > levels[best]) best = i
-        assertTrue("best=$best", best == 5 || best == 4)
+        assertTrue(best == 5 || best == 4, "best=$best")
     }
 
     @Test fun `flat noise gives near flat relative bands`() {

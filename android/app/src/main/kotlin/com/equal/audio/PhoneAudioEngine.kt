@@ -59,7 +59,10 @@ class PhoneAudioEngine {
     /** The real band centres the phone reports, in Hz (the labels of the phone EQ screen). */
     fun bandFrequencies(): List<Int> {
         val eq = equalizer ?: return emptyList()
-        return (0 until eq.numberOfBands).map { eq.getBandFrequency(it).toInt() }
+        return (0 until eq.numberOfBands).map { band ->
+            val range = eq.getBandFreqRange(band.toShort())
+            (range[0] + range[1]) / 2
+        }
     }
 
     /** Apply a library profile to the phone EQ: nearest band for each parametric band, clamped to the device range. */
@@ -99,7 +102,7 @@ class PhoneAudioEngine {
         val eq = equalizer
         status = Status(
             ready = eq != null,
-            hasControl = eq?.hasControl == true,
+            hasControl = eq?.hasControl() == true,
             enabled = eq?.enabled == true,
             detail = if (eq == null) "This phone has no global equalizer" else
                 "${eq.numberOfBands} bands · ${eq.bandLevelRange[0] / 100}..${eq.bandLevelRange[1] / 100} dB",

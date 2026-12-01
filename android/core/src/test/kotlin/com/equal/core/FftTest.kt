@@ -26,7 +26,7 @@ class FftTest {
         var peak = 0
         for (i in magnitudes.indices) if (magnitudes[i] > magnitudes[peak]) peak = i
         val expected = (frequency * size / sampleRate).roundToInt()
-        assertTrue("peak=$peak expected=$expected", abs(peak - expected) <= 2)
+        assertTrue(abs(peak - expected) <= 2, "peak=$peak expected=$expected")
     }
 
     @Test fun `silence gives zero magnitudes and frozen bands`() {

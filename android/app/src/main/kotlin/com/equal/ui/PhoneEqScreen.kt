@@ -70,15 +70,15 @@ fun PhoneEqScreen(engine: PhoneAudioEngine, detector: AudioDeviceDetector, onClo
                                     valueRange = -15f..15f,
                                     onValueChange = { value ->
                                         levels = levels.toMutableList().also { it[i] = value }
-                                        engine.setBand(i.toShort(), (value * 100).toShort())
+                                        engine.setBand(i.toShort(), (value * 100).toInt().toShort())
                                     },
                                 )
                             }
                         }
                     }
                     item {
-                        PhoneSlider(stringResource(R.string.phoneeq_bass), bass) { bass = it; engine.setBass((it * 100).toShort()) }
-                        PhoneSlider(stringResource(R.string.phoneeq_virtual), virtual) { virtual = it; engine.setVirtualizer((it * 100).toShort()) }
+                        PhoneSlider(stringResource(R.string.phoneeq_bass), bass) { bass = it; engine.setBass((it * 100).toInt().toShort()) }
+                        PhoneSlider(stringResource(R.string.phoneeq_virtual), virtual) { virtual = it; engine.setVirtualizer((it * 100).toInt().toShort()) }
                         PhoneSlider(stringResource(R.string.phoneeq_loudness), loudness) { loudness = it; engine.setLoudness((it * 1000).toInt()) }
                     }
                 }

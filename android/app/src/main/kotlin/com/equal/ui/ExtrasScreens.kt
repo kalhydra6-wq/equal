@@ -63,10 +63,11 @@ fun GearLockerScreen(store: ExtrasStore, onClose: () -> Unit) {
         runCatching { store.saveGear(next) }
     }
     ExtrasFrame(stringResource(R.string.gear_title), onClose) {
+        val context = LocalContext.current
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
                 val id = editing?.id ?: return@rememberLauncherForActivityResult
-                val path = store.savePhoto(LocalContext.current, uri, id)
+                val path = store.savePhoto(context, uri, id)
                 if (path != null) editing = editing?.copy(photoPath = path)
             }
         }
@@ -139,11 +140,14 @@ fun SoundLogScreen(store: ExtrasStore, onClose: () -> Unit) {
         runCatching { store.saveEvents(next) }
     }
     ExtrasFrame(stringResource(R.string.soundlog_title), onClose) {
-        val summary = remember(events) {
+        val deviceLabel = stringResource(R.string.soundlog_by_device)
+        val appLabel = stringResource(R.string.soundlog_by_app)
+        val hourLabel = stringResource(R.string.soundlog_by_hour)
+        val summary = remember(events, deviceLabel, appLabel, hourLabel) {
             listOf(
-                stringResource(R.string.soundlog_by_device) to SoundEventSummary.countByDevice(events).size,
-                stringResource(R.string.soundlog_by_app) to SoundEventSummary.countByApp(events).size,
-                stringResource(R.string.soundlog_by_hour) to SoundEventSummary.countByHour(events).size,
+                deviceLabel to SoundEventSummary.countByDevice(events).size,
+                appLabel to SoundEventSummary.countByApp(events).size,
+                hourLabel to SoundEventSummary.countByHour(events).size,
             )
         }
         summary.forEach { (label, count) -> Text("$label: $count", style = MaterialTheme.typography.bodySmall) }
