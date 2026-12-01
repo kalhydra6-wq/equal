@@ -12,6 +12,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      EQUAL_STORE_PASSWORD: ${{ secrets.EQUAL_STORE_PASSWORD }}
+      EQUAL_KEY_PASSWORD: ${{ secrets.EQUAL_KEY_PASSWORD }}
+      EQUAL_KEY_ALIAS: ${{ secrets.EQUAL_KEY_ALIAS }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4

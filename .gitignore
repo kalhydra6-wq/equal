@@ -17,6 +17,10 @@ android/toolchain.env
 # Signing keys
 *.keystore
 *.jks
+# The two project keys are intentionally checked in (debug for reproducible debug builds,
+# release for the maintainer's signed builds); the release passwords live in GitHub Secrets.
+!android/app/debug.jks
+!android/app/equal-release.jks
 *.p12
 *.pfx
 release*.properties
