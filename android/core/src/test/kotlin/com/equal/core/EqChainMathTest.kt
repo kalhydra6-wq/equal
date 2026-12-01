@@ -66,7 +66,13 @@ class EqChainMathTest {
     }
 
     @Test fun `tone controls at zero and full move the ends of the curve within the cap`() {
-        val base = EqChainMath.Profile(gear = EqChainMath.GearCurve.IEM, gearCurveEnabled = true)
+        // A gentle base curve so zero stays under the cap and the four tone sliders push it over it,
+        // like Amla's BASS_BOOST preset did in the original test.
+        val base = EqChainMath.Profile(
+            bandsDb = listOf(4f, 3f, 2f, 1f, 0f),
+            gear = EqChainMath.GearCurve.IEM,
+            gearCurveEnabled = true,
+        )
         val zero = base.copy()
         val full = base.copy(punch = 1f, warmth = 1f, vocal = 1f, treble = 1f)
         val zeroRaw = EqChainMath.rawSimpleBandsDb(zero, 5)
