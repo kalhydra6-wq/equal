@@ -30,12 +30,13 @@ object EqualAudioControl {
         preset = prefs.getString(KEY_PRESET, presets[0]) ?: presets[0]
     }
 
-    fun setEnabled(value: Boolean) {
+    /** Named `setActive` because the delegated `enabled` property already owns the JVM setter `setEnabled`. */
+    fun setActive(value: Boolean) {
         enabled = value
         runCatching { prefs.edit().putBoolean(KEY_ENABLED, value).apply() }
     }
 
-    fun toggle() = setEnabled(!enabled)
+    fun toggle() = setActive(!enabled)
 
     fun cyclePreset(step: Int = 1) {
         val index = presets.indexOf(preset).takeIf { it >= 0 } ?: 0
