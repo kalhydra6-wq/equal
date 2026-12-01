@@ -508,7 +508,7 @@ fun AppearanceSheet(appearance: Appearance, onChange: (Appearance) -> Unit, onDo
                         .size(44.dp)
                         .clip(RoundedCornerShape(Radii.M))
                         .background(Color(argb))
-                        .border(2.dp, if (appearance.accentArgb == argb) pal.text else Color.Transparent, Radii.M)
+                        .border(2.dp, if (appearance.accentArgb == argb) pal.text else Color.Transparent, RoundedCornerShape(Radii.M))
                         .clickable { onChange(appearance.copy(accentArgb = argb)) }
                         .testTag("appearance_accent_$argb"),
                 )
