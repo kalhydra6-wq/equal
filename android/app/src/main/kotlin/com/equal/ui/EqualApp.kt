@@ -99,6 +99,7 @@ import com.equal.ui.kit.rememberHaptics
 import com.equal.ui.dac.DacScreen
 import com.equal.ui.library.LibraryActions
 import com.equal.ui.library.LibraryScreen
+import com.equal.ui.sheets.AppearanceSheet
 import com.equal.ui.sheets.BandSheet
 import com.equal.ui.sheets.EditSheet
 import com.equal.ui.sheets.FactoryResetSheet
@@ -155,6 +156,9 @@ fun EqualApp(
     onRestoreBackup: () -> Unit = {},
     /** The USB audio devices Equal does not support that are attached: the NEW DAC pill and card read them. */
     unknownDacs: UnknownDacs? = null,
+    /** Local appearance choices from Amla: a forced theme mode and one of six accents. */
+    appearance: com.equal.model.Appearance = com.equal.model.Appearance(),
+    onAppearance: (com.equal.model.Appearance) -> Unit = {},
 ) {
     LaunchedEffect(device.protocol) { model.protocol = device.protocol }
     // An import with no DAC attached is fitted to the last DAC found, not to the Micro the editor falls back to (audit 10.11.2026, L7). Nothing reaches a DAC here.
@@ -350,6 +354,7 @@ fun EqualApp(
                 override fun licences() { sender.leaveAb { licences = true } }
                 // Picking a preset only creates a local profile; nothing is written to a DAC before HOLD TO SEND.
                 override fun presets() { sender.leaveAb { sheet = Sheet.Presets } }
+                override fun appearance() { sheet = Sheet.Appearance }
                 // BACKUP never touches the DAC (no leaveAb: it may write to it); it only asks the system for a file
                 override fun backup() { onBackup() }
                 // REPORT THIS DAC reads the bus and writes nothing to a DAC (no leaveAb)
@@ -510,6 +515,7 @@ fun EqualApp(
             is Sheet.BandActions -> BandSheet(model, s.index, close)
             is Sheet.SendFailure -> SendFailureSheet(s.reason, close)
             Sheet.Presets -> PresetsSheet(model, close)
+            Sheet.Appearance -> AppearanceSheet(appearance, onAppearance, close)
             is Sheet.Report -> ReportSheet(s.dac, close) { toast(it) }
             null -> Unit
         }

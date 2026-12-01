@@ -291,9 +291,32 @@ private fun scheme(p: Palette, dark: Boolean) = if (dark) {
 
 private val TYPOGRAPHY = typography()
 
+/** An AMOLED screen gets true black and the darkest surfaces, which saves power and removes the grey glow. */
+private val AmoledPalette = DarkPalette.copy(
+    bg = Color.Black, surface = Color(0xFF0B0B0B), surface2 = Color(0xFF151515),
+    track = Color(0xFF202020), grid = Color(0xFF1C1C1C), sunken = Color.Black,
+)
+
+/** Keep the accent legible on both backgrounds: dark glyphs on a light accent, white on a dark one. */
+private fun onAccentFor(accent: Color): Color {
+    val light = 0.299f * accent.red + 0.587f * accent.green + 0.114f * accent.blue
+    return if (light > 0.55f) Color(0xFF20150F) else Color.White
+}
+
+/**
+ * The theme, with the two choices from Amla that fit Equal's fixed palette: a forced mode (including AMOLED) and one
+ * of six accents. Defaults keep every existing call unchanged - the first launch still follows the system.
+ */
 @Composable
-fun EqualTheme(dark: Boolean, content: @Composable () -> Unit) {
-    val p = if (dark) DarkPalette else LightPalette
+fun EqualTheme(
+    dark: Boolean,
+    mode: com.equal.model.ThemeMode = com.equal.model.ThemeMode.FOLLOW_SYSTEM,
+    accentArgb: Int = com.equal.model.Appearance.DEFAULT_ACCENT,
+    content: @Composable () -> Unit,
+) {
+    val base = if (mode == com.equal.model.ThemeMode.AMOLED) AmoledPalette else if (dark) DarkPalette else LightPalette
+    val accent = Color(accentArgb)
+    val p = base.copy(accent = accent, onAccent = onAccentFor(accent))
     ReleaseShadowsWhenHidden()
     CompositionLocalProvider(LocalPalette provides p) {
         MaterialTheme(colorScheme = scheme(p, dark), typography = TYPOGRAPHY, content = content)

@@ -344,6 +344,16 @@
     <string name="presets_title">从预设开始</string>
     <string name="presets_detail">新建包含 5 个 PEAK 频段的配置。只有长按“发送”才会写入 DAC。</string>
     <string name="presets_bands">%1$d 个 PEAK 频段 · 前置增益 %2$d dB</string>
+    <!-- 沿用 Amla 的外观设置：主题模式和强调色，仅保存在本机 -->
+    <string name="appearance_title">外观</string>
+    <string name="appearance_detail">仅保存在此手机，不会发送到任何地方。</string>
+    <string name="appearance_follow">跟随系统</string>
+    <string name="appearance_light">浅色</string>
+    <string name="appearance_dark">深色</string>
+    <string name="appearance_amoled">AMOLED（纯黑）</string>
+    <string name="appearance_mode_detail">下一帧立即生效</string>
+    <string name="appearance_accent">强调色</string>
+    <string name="appearance_reset">恢复默认</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

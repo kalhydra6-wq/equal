@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,9 +82,12 @@ import com.equal.core.Presets
 import com.equal.core.native.FiioReset
 import com.equal.core.native.WalkPlayReset
 import com.equal.model.AppModel
+import com.equal.model.ACCENTS
+import com.equal.model.Appearance
 import com.equal.model.DacEditor
 import com.equal.model.ImportFile
 import com.equal.model.Importer
+import com.equal.model.ThemeMode
 import com.equal.ui.kit.ProfileIcons
 import com.equal.ui.kit.LocalHaptics
 import com.equal.ui.Lift
@@ -94,6 +99,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -122,6 +128,8 @@ sealed interface Sheet {
     data class SendFailure(val reason: UiText?) : Sheet
     /** General starting curves from Amla ([Presets]); adding one creates a new profile. */
     data object Presets : Sheet
+    /** Local theme mode and accent, from Amla's appearance settings. */
+    data object Appearance : Sheet
     /** REPORT THIS DAC: a USB audio device Equal does not support ([ReportSheet]). */
     data class Report(val dac: com.equal.usb.UnknownDac) : Sheet
 }
@@ -465,6 +473,49 @@ fun NewProfileSheet(model: AppModel, device: DeviceController, editor: DacEditor
             // The profile the DAC content already has in the library opens; a new one only when there is none.
             if (dacImport is DacImport.Ready) editor.openFromDac()
             onDone()
+        }
+    }
+}
+
+/**
+ * Appearance choices from Amla (MIT): a forced mode (including true-black AMOLED) and one of six accents. Both are
+ * local preferences; no device data and nothing sent anywhere.
+ */
+@Composable
+fun AppearanceSheet(appearance: Appearance, onChange: (Appearance) -> Unit, onDone: () -> Unit) {
+    SheetFrame(onDone) {
+        SheetTitle(stringResource(R.string.appearance_title))
+        Text(stringResource(R.string.appearance_detail), style = MaterialTheme.typography.bodySmall)
+        for (mode in ThemeMode.entries) {
+            val title = when (mode) {
+                ThemeMode.FOLLOW_SYSTEM -> stringResource(R.string.appearance_follow)
+                ThemeMode.LIGHT -> stringResource(R.string.appearance_light)
+                ThemeMode.DARK -> stringResource(R.string.appearance_dark)
+                ThemeMode.AMOLED -> stringResource(R.string.appearance_amoled)
+            }
+            Option(
+                title,
+                stringResource(R.string.appearance_mode_detail),
+                appearance.mode == mode,
+                "appearance_${mode.name.lowercase()}",
+            ) { onChange(appearance.copy(mode = mode)) }
+        }
+        Text(stringResource(R.string.appearance_accent), style = Type.rowName)
+        Row(horizontalArrangement = Arrangement.spacedBy(Grid.GAP)) {
+            ACCENTS.forEach { argb ->
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(Radii.M))
+                        .background(Color(argb))
+                        .border(2.dp, if (appearance.accentArgb == argb) pal.text else Color.Transparent, Radii.M)
+                        .clickable { onChange(appearance.copy(accentArgb = argb)) }
+                        .testTag("appearance_accent_$argb"),
+                )
+            }
+        }
+        TextButton(onClick = { onChange(Appearance()) }) {
+            Text(stringResource(R.string.appearance_reset), color = pal.accent)
         }
     }
 }

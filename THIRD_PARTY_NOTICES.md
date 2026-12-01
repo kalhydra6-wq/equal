@@ -62,7 +62,10 @@ Amla, https://github.com/kalhydra6-wq/Amla, an Android EQ app by kalhydra6-wq, i
 The local-only crash diagnostics in `android/app/src/main/kotlin/com/equal/CrashLog.kt` and its ABOUT card were
 adapted from Amla's `CrashLogger.kt` and `AboutScreen.kt`, and the five-point preset curves in
 `android/core/src/main/kotlin/com/equal/core/Presets.kt` come from Amla's `EqualizerProfile.Preset` shapes (turned
-into parametric PEAK bands here). No audio-effects code was taken (Equal still does not process audio).
+into parametric PEAK bands here). The local appearance choices (forced dark / AMOLED and six accents) in
+`android/app/src/main/kotlin/com/equal/model/AppearancePrefs.kt` and the mode/accent parts of
+`android/app/src/main/kotlin/com/equal/ui/sheets/AppSheets.kt` follow Amla's `Theme.kt` and `AppearanceSettings.kt`.
+No audio-effects code was taken (Equal still does not process audio).
 
     MIT License
 

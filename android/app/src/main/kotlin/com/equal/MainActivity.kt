@@ -31,11 +31,14 @@ import com.equal.core.ApoText
 import com.equal.core.BuildChannel
 import com.equal.core.Proven
 import com.equal.model.AppModel
+import com.equal.model.Appearance
+import com.equal.model.AppearancePrefs
 import com.equal.model.Backup
 import com.equal.model.DacEditor
 import com.equal.model.ImportFile
 import com.equal.model.Incoming
 import com.equal.model.Notice
+import com.equal.model.ThemeMode
 import com.equal.model.Page
 import com.equal.model.ProfileNames
 import com.equal.model.ProfileStore
@@ -79,6 +82,8 @@ class MainActivity : ComponentActivity() {
 
     /** Theme override from the launch intent (debug and perf builds only): null = follow the system. */
     private var forcedDark by mutableStateOf<Boolean?>(null)
+    /** Local appearance choices (Amla pattern): loaded before the first frame, saved when the sheet changes them. */
+    private var appearance by mutableStateOf(Appearance())
     private var sheetRequest by mutableStateOf<Sheet?>(null)
     /** A .txt opened with or shared to Equal: parsed and waiting for the user's yes (the shell shows the dialog). */
     private var incoming by mutableStateOf<Incoming?>(null)
@@ -228,21 +233,32 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) readIncoming(intent) else restoreIncoming(savedInstanceState)
         // Edge to edge before the first frame: on Android 14 and older a call from the composition came after the first frame, which was
         // then laid out once more with the bars' insets; the call here also stays visible to Google Play's edge-to-edge check (proguard-rules.pro).
-        applySystemBars(forcedDark ?: systemDark())
+        appearance = AppearancePrefs.load(this)
+        applySystemBars(forcedDark ?: when (appearance.mode) {
+            ThemeMode.FOLLOW_SYSTEM -> systemDark()
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK, ThemeMode.AMOLED -> true
+        })
 
         setContent {
             LaunchedEffect(model.loading) {
                 if (!model.loading && !model.loadError) applyReviewExtras(intent, first = false)
             }
-            val dark = forcedDark ?: isSystemInDarkTheme()
+            val dark = forcedDark ?: when (appearance.mode) {
+                ThemeMode.FOLLOW_SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK, ThemeMode.AMOLED -> true
+            }
             // the theme changes in place (uiMode is in configChanges): only a change of dark re-applies the bars
             LaunchedEffect(dark) { applySystemBars(dark) }
             val widthPx = LocalWindowInfo.current.containerSize.width
             val screen = emulate?.let { (widthDp, fontScale) -> Density(widthPx / widthDp, fontScale) } ?: LocalDensity.current
             CompositionLocalProvider(LocalDensity provides fitDensity(screen, widthPx)) {
-                EqualTheme(dark) {
+                EqualTheme(dark, appearance.mode, appearance.accentArgb) {
                     EqualApp(
                         model, device, sender, editor, initialPage, sheetRequest, onSheetRequestTaken = { sheetRequest = null },
+                        appearance = appearance,
+                        onAppearance = { a -> appearance = a; AppearancePrefs.save(this@MainActivity, a) },
                         incoming = incoming, onIncomingDone = { incoming = null },
                         onSaveTxt = ::startSaveTxt,
                         onBackup = ::startBackup,
