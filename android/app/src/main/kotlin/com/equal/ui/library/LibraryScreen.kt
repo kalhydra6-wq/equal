@@ -167,6 +167,8 @@ interface LibraryActions {
     fun delete(p: Profile)
     fun service()
     fun licences()
+    /** Settings with the working phone equalizer. */
+    fun settings()
     /** General starting curves from Amla: the preset picker sheet. */
     fun presets()
     /** Local theme mode and accent (Amla pattern). */
@@ -520,6 +522,7 @@ fun LibraryScreen(
                         onBackup = { openId = null; actions.backup() },
                         onPresets = { openId = null; actions.presets() },
                         onAppearance = { openId = null; actions.appearance() },
+                        onSettings = { openId = null; actions.settings() },
                         onAbout = { openId = null; actions.licences() },
                     )
                 }
@@ -575,7 +578,7 @@ private fun FootButtonRow(text: String, tag: String, onClick: () -> Unit) {
  * like FILTER on the DAC page, rows like those of the DAC page - and under it the ABOUT line.
  */
 @Composable
-private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onAbout: () -> Unit) {
+private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Unit, onPresets: () -> Unit, onAppearance: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit) {
     val c = pal
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = SIDE, end = SIDE, top = Grid.GROUP).lift(BLOCK, Lift.CARD).background(c.surface, BLOCK).testTag("library_foot")) {
@@ -586,6 +589,8 @@ private fun LibraryBottom(optionW: Dp, onReorder: () -> Unit, onBackup: () -> Un
             FootButtonRow(stringResource(R.string.library_presets), "library_presets", onPresets)
             FootHairline()
             FootButtonRow(stringResource(R.string.appearance_title), "appearance", onAppearance)
+            FootHairline()
+            FootButtonRow(stringResource(R.string.settings_title), "settings", onSettings)
             FootHairline()
             UsbAttachRow(optionW)
             FootHairline()

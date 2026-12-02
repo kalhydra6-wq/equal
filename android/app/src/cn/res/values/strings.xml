@@ -354,6 +354,14 @@
     <string name="appearance_mode_detail">下一帧立即生效</string>
     <string name="appearance_accent">强调色</string>
     <string name="appearance_reset">恢复默认</string>
+    <!-- 设置中的手机 EQ（与向 USB DAC 写入 EQ 相互独立） -->
+    <string name="settings_title">设置 · EQ</string>
+    <string name="eq_status">%1$s</string>
+    <string name="eq_master">手机均衡器</string>
+    <string name="eq_flat">平直</string>
+    <string name="eq_bass">低音</string>
+    <string name="eq_treble">高音</string>
+    <string name="eq_vocal">人声</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

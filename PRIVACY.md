@@ -19,6 +19,7 @@ Equal is an offline Android app. It collects no personal data and sends nothing 
 - **DAC factory reset.** Before a factory reset, Equal saves a copy of the DAC's USER slots, their names and its
   settings as a text file in the app's private storage, so it can write them back afterwards. Uninstalling the app
   deletes it.
+- **Settings EQ.** The optional phone equalizer attaches to Android's global audio session so it changes what the phone plays. It uses the device's own effect engine, reads back every band it writes, and saves only band levels and the on/off switch in the app's private storage. It records no audio, reads no media library and sends nothing.
 - **Clipboard.** When you open the new-profile sheet, the app reads the clipboard on the phone to offer pasting an
   EQ profile, and reads it again if you plug in a different DAC while the sheet is open. Nothing leaves the phone.
 - **Sharing.** If you use SHARE on a profile, Android's share sheet sends the profile text to the app you pick.

@@ -14,6 +14,8 @@ class EqualApplication : Application() {
         // Local-only diagnostics (Amla pattern): a report is written to private storage on an unexpected exit;
         // nothing is sent, and the previous handler still ends the app normally.
         CrashLog.install(applicationContext)
+        // The Settings EQ is created at startup so its real band list is ready when the screen opens.
+        com.equal.audio.PhoneEqEngine.init(applicationContext)
         Proven.channel = Proven.channelFor(BuildConfig.BUILD_TYPE)
     }
 }

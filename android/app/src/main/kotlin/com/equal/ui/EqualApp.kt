@@ -198,6 +198,7 @@ fun EqualApp(
         var sheet by remember { mutableStateOf<Sheet?>(null) }
         var service by remember { mutableStateOf(false) }
         var licences by remember { mutableStateOf(false) }
+        var settings by remember { mutableStateOf(false) }
         var confirmSync by remember { mutableStateOf(false) }
         var archiveOpen by remember { mutableStateOf(prefs.getBoolean("archiveOpen", false)) }
         // REORDER PROFILES (owner 16.11.2026): the library's cards come apart, the page bar becomes DONE, the pager stands still
@@ -352,6 +353,8 @@ fun EqualApp(
                 }
                 override fun service() { if (Proven.channel == BuildChannel.PERF) sender.leaveAb { service = true } } // the service screen is a review tool: a release has no long-press
                 override fun licences() { sender.leaveAb { licences = true } }
+                // SETTINGS only reads phone-audio state; it never touches a DAC.
+                override fun settings() { settings = true }
                 // Picking a preset only creates a local profile; nothing is written to a DAC before HOLD TO SEND.
                 override fun presets() { sender.leaveAb { sheet = Sheet.Presets } }
                 override fun appearance() { sheet = Sheet.Appearance }
@@ -464,6 +467,7 @@ fun EqualApp(
             }
             if (service) DebugScreen(device) { service = false }
             if (licences) LicencesScreen { licences = false }
+            if (settings) SettingsScreen { settings = false }
         }
 
         if (confirmSync) {

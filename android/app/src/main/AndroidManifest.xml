@@ -8,6 +8,8 @@
 
     <!-- Haptics composes vibration primitives through Vibrator; without this every tick throws SecurityException. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The optional Settings EQ attaches to the global audio session; no network, no recording. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
         android:name=".EqualApplication"

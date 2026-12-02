@@ -353,6 +353,14 @@
     <string name="appearance_mode_detail">Re-applies on the next frame</string>
     <string name="appearance_accent">ACCENT</string>
     <string name="appearance_reset">RESET TO DEFAULT</string>
+    <!-- Settings with the working phone equalizer (separate from writing EQ into a USB DAC) -->
+    <string name="settings_title">SETTINGS · EQ</string>
+    <string name="eq_status">%1$s</string>
+    <string name="eq_master">Phone equalizer</string>
+    <string name="eq_flat">FLAT</string>
+    <string name="eq_bass">BASS</string>
+    <string name="eq_treble">TREBLE</string>
+    <string name="eq_vocal">VOCAL</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

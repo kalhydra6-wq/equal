@@ -2,7 +2,7 @@
 
 # Equal
 
-Equal is a rebranded fork of [Contour](https://github.com/Chronosauros/contour) by Chronosaur. It also carries a few ideas from [Amla](https://github.com/kalhydra6-wq/Amla): local-only crash diagnostics, a 18-curve preset picker, appearance settings (forced dark, AMOLED and accents) and a manual release workflow. Equal still does not process phone audio and has no internet permission.
+Equal is a rebranded fork of [Contour](https://github.com/Chronosauros/contour) by Chronosaur. It also carries a few ideas from [Amla](https://github.com/kalhydra6-wq/Amla): local-only crash diagnostics, a 18-curve preset picker, appearance settings (forced dark, AMOLED and accents) and a manual release workflow. Equal has no internet permission. It also has a working phone equalizer under **SETTINGS · EQ**: bands, frequencies and ranges come from the device, every slider writes to Android's effect engine and reads the value back, and levels are saved locally by frequency. This is separate from writing EQ into a USB DAC.
 
 **An on-the-go EQ manager for USB DACs from CrinEar, FiiO, SnowSky, TRN, Moondrop, Kiwi Ears, JCally, Tanchjim and EPZ.** Keep all your EQ profiles on your phone, plug the
 DAC in, pick one and send it. Plug in, send, unplug - that is the whole routine. On DACs with their own settings, a DAC page changes those from the phone too.
