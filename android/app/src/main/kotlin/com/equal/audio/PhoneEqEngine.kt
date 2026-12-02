@@ -47,7 +47,7 @@ object PhoneEqEngine {
         if (existing != null) return true
         var created: Equalizer? = null
         for (priority in listOf(0, 10)) {
-            val attempt = runCatching { Equalizer(priority.toShort(), GLOBAL_SESSION) }.getOrNull() ?: continue
+            val attempt = runCatching { Equalizer(priority, GLOBAL_SESSION) }.getOrNull() ?: continue
             if (attempt.hasControl()) { created = attempt; break }
             created = created ?: attempt
         }
