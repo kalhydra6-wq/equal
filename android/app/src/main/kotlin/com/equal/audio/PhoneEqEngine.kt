@@ -38,7 +38,7 @@ object PhoneEqEngine {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = prefs.getBoolean(KEY_ENABLED, false)
         val created = ensure()
-        if (created) setEnabled(enabled)
+        if (created) setActive(enabled)
     }
 
     /** Create the effect and read its real bands. Tries a higher priority when another app owns the engine. */
@@ -73,7 +73,8 @@ object PhoneEqEngine {
     }
 
     /** Master switch. The saved value is restored on the next launch. */
-    fun setEnabled(on: Boolean) {
+    /** Named `setActive` because the delegated `enabled` property already owns the JVM setter `setEnabled`. */
+    fun setActive(on: Boolean) {
         enabled = on
         if (ensure()) runCatching { eq?.enabled = on }
         if (this::prefs.isInitialized) runCatching { prefs.edit().putBoolean(KEY_ENABLED, on).apply() }

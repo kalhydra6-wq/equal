@@ -44,7 +44,7 @@ fun SettingsScreen(onClose: () -> Unit) {
                     Text(stringResource(R.string.eq_master), style = Type.segment, modifier = Modifier.weight(1f))
                     Switch(
                         checked = engine.enabled,
-                        onCheckedChange = { engine.setEnabled(it) },
+                        onCheckedChange = { engine.setActive(it) },
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
