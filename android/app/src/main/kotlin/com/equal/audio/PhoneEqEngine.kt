@@ -5,6 +5,13 @@ import android.media.audiofx.Equalizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import com.equal.core.EqChainMath
+
+/** A locally saved phone-EQ curve. Only band levels and a name; no app or device data. */
+@Serializable
+data class PhoneEqProfile(val name: String, val levels: List<Int>)
 
 /** One band of the phone's own equalizer, with the device's real frequency and dB range. */
 data class PhoneEqBand(val index: Short, val freqHz: Int, val minDb: Int, val maxDb: Int, val levelDb: Int)
@@ -21,6 +28,29 @@ object PhoneEqEngine {
     private const val GLOBAL_SESSION = 0
     private const val PREFS = "phone_eq"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_PROFILES = "profiles"
+
+    /** Five-point starting curves in dB, interpolated onto whatever bands the phone actually reports. */
+    private val CURVES = mapOf(
+        "FLAT" to listOf(0f, 0f, 0f, 0f, 0f),
+        "BASS" to listOf(7f, 4f, 1f, -1f, -2f),
+        "TREBLE" to listOf(-2f, -1f, 1f, 4f, 7f),
+        "VOCAL" to listOf(-2f, 1f, 5f, 3f, -1f),
+        "ROCK" to listOf(5f, 2f, -1f, 2f, 5f),
+        "POP" to listOf(2f, 3f, 5f, 2f, 0f),
+        "JAZZ" to listOf(3f, 0f, 1f, 3f, 5f),
+        "CLASSICAL" to listOf(4f, 1f, -1f, 2f, 4f),
+        "ELECTRONIC" to listOf(6f, 3f, -1f, 3f, 6f),
+        "ACOUSTIC" to listOf(2f, 2f, 3f, 2f, 1f),
+        "PODCAST" to listOf(-3f, -1f, 4f, 5f, 2f),
+        "NIGHT" to listOf(1f, 0f, 0f, -2f, -3f),
+        "BASS HEAD" to listOf(8f, 5f, 0f, -2f, -3f),
+        "AIRY" to listOf(-2f, -1f, 1f, 5f, 7f),
+    )
+
+    val presetNames: List<String> get() = CURVES.keys.toList()
+
+    private val json = Json { ignoreUnknownKeys = true }
 
     private var eq: Equalizer? = null
     private lateinit var prefs: android.content.SharedPreferences
@@ -93,15 +123,34 @@ object PhoneEqEngine {
         if (this::prefs.isInitialized) runCatching { prefs.edit().putInt("band_${band.freqHz}", written).apply() }
     }
 
-    /** A few starting curves, mapped onto the bands the phone actually reports. */
+    /** A starting curve, resampled onto the bands the phone actually reports and written through [setBand]. */
     fun applyPreset(kind: String) {
-        val count = bands.size.coerceAtLeast(1)
-        val shape = when (kind) {
-            "BASS" -> List(count) { i -> if (i == 0) 6 else if (i == 1) 3 else 0 }
-            "TREBLE" -> List(count) { i -> if (i == count - 1) 6 else if (i == count - 2) 3 else 0 }
-            "VOCAL" -> List(count) { i -> if (i in 1..2) 4 else 0 }
-            else -> List(count) { 0 }
-        }
-        bands.forEachIndexed { i, band -> setBand(band, shape[i].coerceIn(band.minDb, band.maxDb)) }
+        val shape = EqChainMath.resample(CURVES[kind] ?: CURVES.getValue("FLAT"), bands.size.coerceAtLeast(1))
+        bands.forEachIndexed { i, band -> setBand(band, shape[i].toInt().coerceIn(band.minDb, band.maxDb)) }
+    }
+
+    /** Curves the person saved under a name, kept locally with their band levels. */
+    fun profiles(): List<PhoneEqProfile> = runCatching {
+        if (!this::prefs.isInitialized) emptyList()
+        else json.decodeFromString<List<PhoneEqProfile>>(prefs.getString(KEY_PROFILES, "[]")!!)
+    }.getOrDefault(emptyList())
+
+    fun saveProfile(name: String) {
+        if (!this::prefs.isInitialized) return
+        val clean = name.trim().take(18)
+        if (clean.isBlank()) return
+        val next = profiles().filterNot { it.name.equals(clean, ignoreCase = true) } +
+            PhoneEqProfile(clean, bands.map { it.levelDb })
+        runCatching { prefs.edit().putString(KEY_PROFILES, json.encodeToString(next)).apply() }
+    }
+
+    fun loadProfile(profile: PhoneEqProfile) {
+        bands.forEachIndexed { i, band -> setBand(band, profile.levels.getOrNull(i) ?: 0) }
+    }
+
+    fun deleteProfile(name: String) {
+        if (!this::prefs.isInitialized) return
+        val next = profiles().filterNot { it.name == name }
+        runCatching { prefs.edit().putString(KEY_PROFILES, json.encodeToString(next)).apply() }
     }
 }

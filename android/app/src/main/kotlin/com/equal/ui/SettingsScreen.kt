@@ -2,36 +2,64 @@ package com.equal.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.equal.R
 import com.equal.audio.PhoneEqEngine
+import com.equal.core.Band
+import com.equal.core.Dsp
+import com.equal.core.FilterType
+import com.equal.core.ShelfForm
 
 /**
  * Settings with a working phone equalizer: the bands, their frequencies and their ranges are read from the phone,
- * every slider writes to the effect and reads the value back, and the levels survive a restart. This is separate
- * from the USB DAC EQ, which is still only written on HOLD TO SEND.
+ * every slider writes to the effect and reads the value back, and the levels survive a restart. The curve is drawn
+ * from the same RBJ response maths Equal uses for the DAC EQ. This path never touches a DAC.
  */
 @Composable
 fun SettingsScreen(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val engine = PhoneEqEngine
+    var name by remember { mutableStateOf("") }
+    var profiles by remember { mutableStateOf(engine.profiles()) }
+
+    // The device's peaking bands as Equal's display model, so the graph uses the same response maths as the EQ page.
+    val response = remember(engine.bands) {
+        val bands = engine.bands.map {
+            Band("eq${it.index}", FilterType.PEAK, it.freqHz.toDouble(), it.levelDb.toDouble(), 1.0)
+        }
+        Dsp.responseDb(bands, ShelfForm.SLOPE)
+    }
+    val accent = pal.accent
+    val grid = pal.grid
+
     MaterialTheme {
         Surface(Modifier.fillMaxSize().background(pal.bg)) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -42,18 +70,34 @@ fun SettingsScreen(onClose: () -> Unit) {
                 Text(stringResource(R.string.eq_status, engine.status), style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.eq_master), style = Type.segment, modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = engine.enabled,
-                        onCheckedChange = { engine.setActive(it) },
-                    )
+                    Switch(checked = engine.enabled, onCheckedChange = { engine.setActive(it) })
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { engine.applyPreset("FLAT") }) { Text(stringResource(R.string.eq_flat), color = pal.accent) }
-                    TextButton(onClick = { engine.applyPreset("BASS") }) { Text(stringResource(R.string.eq_bass), color = pal.accent) }
-                    TextButton(onClick = { engine.applyPreset("TREBLE") }) { Text(stringResource(R.string.eq_treble), color = pal.accent) }
-                    TextButton(onClick = { engine.applyPreset("VOCAL") }) { Text(stringResource(R.string.eq_vocal), color = pal.accent) }
+
+                // Frequency response, 20 Hz (left) to 20 kHz (right); the centre line is 0 dB.
+                Canvas(Modifier.fillMaxWidth().height(120.dp).background(pal.surface)) {
+                    val mid = size.height / 2f
+                    drawLine(grid, Offset(0f, mid), Offset(size.width, mid), strokeWidth = 1f)
+                    val path = Path()
+                    response.forEachIndexed { i, db ->
+                        val x = size.width * i / (response.size - 1).coerceAtLeast(1)
+                        val y = (mid - (db.coerceIn(-12.0, 12.0) / 12.0) * (mid * 0.9f)).toFloat()
+                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    }
+                    drawPath(path, accent, style = Stroke(width = 3.dp.toPx()))
                 }
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+
+                Text(stringResource(R.string.eq_presets), style = Type.small)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    engine.presetNames.forEach { kind ->
+                        item {
+                            TextButton(onClick = { engine.applyPreset(kind) }) {
+                                Text(kind, color = pal.accent, style = Type.segment)
+                            }
+                        }
+                    }
+                }
+
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                     engine.bands.forEach { band ->
                         item {
                             Column(Modifier.fillMaxWidth()) {
@@ -67,6 +111,37 @@ fun SettingsScreen(onClose: () -> Unit) {
                                     valueRange = band.minDb.toFloat()..band.maxDb.toFloat(),
                                     onValueChange = { engine.setBand(band, it.toInt()) },
                                 )
+                            }
+                        }
+                    }
+                    item {
+                        Text(stringResource(R.string.eq_profiles), style = Type.small)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = name,
+                                onValueChange = { name = it },
+                                label = { Text(stringResource(R.string.eq_profile_name)) },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = {
+                                engine.saveProfile(name)
+                                profiles = engine.profiles()
+                                name = ""
+                            }) { Text(stringResource(R.string.eq_save), color = pal.accent) }
+                        }
+                    }
+                    profiles.forEach { profile ->
+                        item {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(profile.name, style = Type.segment, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { engine.loadProfile(profile) }) {
+                                    Text(stringResource(R.string.eq_load), color = pal.accent)
+                                }
+                                TextButton(onClick = {
+                                    engine.deleteProfile(profile.name)
+                                    profiles = engine.profiles()
+                                }) { Text(stringResource(R.string.eq_delete), color = pal.accent) }
                             }
                         }
                     }

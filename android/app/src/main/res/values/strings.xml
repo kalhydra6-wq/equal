@@ -361,6 +361,12 @@
     <string name="eq_bass">BASS</string>
     <string name="eq_treble">TREBLE</string>
     <string name="eq_vocal">VOCAL</string>
+    <string name="eq_presets">Starting curves</string>
+    <string name="eq_profiles">Saved curves</string>
+    <string name="eq_profile_name">Curve name</string>
+    <string name="eq_save">SAVE</string>
+    <string name="eq_load">LOAD</string>
+    <string name="eq_delete">DELETE</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>

@@ -362,6 +362,12 @@
     <string name="eq_bass">低音</string>
     <string name="eq_treble">高音</string>
     <string name="eq_vocal">人声</string>
+    <string name="eq_presets">起始曲线</string>
+    <string name="eq_profiles">已保存曲线</string>
+    <string name="eq_profile_name">曲线名称</string>
+    <string name="eq_save">保存</string>
+    <string name="eq_load">载入</string>
+    <string name="eq_delete">删除</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>
