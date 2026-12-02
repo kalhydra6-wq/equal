@@ -56,7 +56,7 @@ object PhoneEqEngine {
     private fun resample(shape: List<Float>, size: Int): List<Float> {
         if (shape.isEmpty()) return List(size) { 0f }
         if (shape.size == size) return shape
-        if (size == 1) return listOf(shape.average())
+        if (size == 1) return listOf(shape.average().toFloat())
         return List(size) { i ->
             val pos = i.toFloat() * (shape.size - 1) / (size - 1)
             val lo = floor(pos).toInt()
