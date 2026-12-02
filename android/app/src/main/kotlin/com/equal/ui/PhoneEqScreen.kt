@@ -36,8 +36,10 @@ import com.equal.audio.PhoneAudioEngine
 @Composable
 fun PhoneEqScreen(engine: PhoneAudioEngine, detector: AudioDeviceDetector, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
-    val freqs = remember { engine.bandFrequencies() }
-    var levels by remember { mutableStateOf(List(freqs.size) { 0f }) }
+    // The effect is created in the LaunchedEffect below, so its real bands are only known after that;
+    // reading them during the first composition gave an empty list and no sliders at all.
+    var freqs by remember { mutableStateOf(emptyList<Int>()) }
+    var levels by remember { mutableStateOf(emptyList<Float>()) }
     var bass by remember { mutableStateOf(0f) }
     var virtual by remember { mutableStateOf(0f) }
     var loudness by remember { mutableStateOf(0f) }
@@ -45,6 +47,8 @@ fun PhoneEqScreen(engine: PhoneAudioEngine, detector: AudioDeviceDetector, onClo
     LaunchedEffect(Unit) {
         engine.ensure()
         detector.start()
+        freqs = engine.bandFrequencies()
+        levels = List(freqs.size) { 0f }
     }
 
     MaterialTheme {
