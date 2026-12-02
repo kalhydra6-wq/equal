@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import com.equal.core.EqChainMath
+import kotlin.math.floor
 
 /** A locally saved phone-EQ curve. Only band levels and a name; no app or device data. */
 @Serializable
@@ -51,6 +51,20 @@ object PhoneEqEngine {
     val presetNames: List<String> get() = CURVES.keys.toList()
 
     private val json = Json { ignoreUnknownKeys = true }
+
+    /** Linear interpolation of the five-point curve onto the phone's real band count. */
+    private fun resample(shape: List<Float>, size: Int): List<Float> {
+        if (shape.isEmpty()) return List(size) { 0f }
+        if (shape.size == size) return shape
+        if (size == 1) return listOf(shape.average())
+        return List(size) { i ->
+            val pos = i.toFloat() * (shape.size - 1) / (size - 1)
+            val lo = floor(pos).toInt()
+            val hi = minOf(lo + 1, shape.lastIndex)
+            val f = pos - lo
+            shape[lo] * (1f - f) + shape[hi] * f
+        }
+    }
 
     private var eq: Equalizer? = null
     private lateinit var prefs: android.content.SharedPreferences
@@ -125,7 +139,7 @@ object PhoneEqEngine {
 
     /** A starting curve, resampled onto the bands the phone actually reports and written through [setBand]. */
     fun applyPreset(kind: String) {
-        val shape = EqChainMath.resample(CURVES[kind] ?: CURVES.getValue("FLAT"), bands.size.coerceAtLeast(1))
+        val shape = resample(CURVES[kind] ?: CURVES.getValue("FLAT"), bands.size.coerceAtLeast(1))
         bands.forEachIndexed { i, band -> setBand(band, shape[i].toInt().coerceIn(band.minDb, band.maxDb)) }
     }
 
