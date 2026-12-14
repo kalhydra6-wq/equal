@@ -143,7 +143,7 @@ object PhoneEqEngine {
             runCatching {
                 booster.enabled = safe > 0
                 if (safe > 0) booster.setStrength(safe.toShort())
-                booster.strength.toInt()
+                booster.getStrength().toInt()
             }.getOrDefault(safe)
         } else safe
         if (this::prefs.isInitialized) runCatching { prefs.edit().putInt(KEY_BASS, bassStrength).apply() }
