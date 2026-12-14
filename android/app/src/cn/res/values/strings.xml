@@ -369,6 +369,8 @@
     <string name="eq_load">载入</string>
     <string name="eq_delete">删除</string>
     <string name="eq_bass_boost">低音增强</string>
+    <string name="eq_brand_title">品牌起始曲线（300 条）</string>
+    <string name="eq_brand_note">这些是通用音调起点，并非任何产品的实测曲线。品牌名称归各自所有者所有。</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>

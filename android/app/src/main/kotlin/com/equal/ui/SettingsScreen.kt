@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.equal.R
 import com.equal.audio.PhoneEqEngine
 import com.equal.core.Band
+import com.equal.core.BrandEqCatalog
 import com.equal.core.ColorMath
 import com.equal.core.Dsp
 import com.equal.core.FilterType
@@ -51,6 +52,8 @@ fun SettingsScreen(onClose: () -> Unit) {
     val engine = PhoneEqEngine
     var name by remember { mutableStateOf("") }
     var profiles by remember { mutableStateOf(engine.profiles()) }
+    var brand by remember { mutableStateOf(BrandEqCatalog.brands.first()) }
+    val brandCurves = remember(brand) { BrandEqCatalog.forBrand(brand) }
 
     // The device's peaking bands as Equal's display model, so the graph uses the same response maths as the EQ page.
     val response = remember(engine.bands) {
@@ -126,7 +129,28 @@ fun SettingsScreen(onClose: () -> Unit) {
                         }
                     }
                     item {
-                        Text(stringResource(R.string.eq_profiles), style = Type.small)
+                        Text(stringResource(R.string.eq_brand_title), style = Type.small)
+                Text(stringResource(R.string.eq_brand_note), style = MaterialTheme.typography.bodySmall)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BrandEqCatalog.brands.forEach { b ->
+                        item {
+                            TextButton(onClick = { brand = b }) {
+                                Text(b, color = if (b == brand) pal.accent else pal.textDim, style = Type.segment)
+                            }
+                        }
+                    }
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    brandCurves.forEach { curve ->
+                        item {
+                            TextButton(onClick = { engine.applyShape(curve.shape.map { it.toInt() }) }) {
+                                Text(curve.name.removePrefix(brand).trim(), color = pal.accent, style = Type.segment)
+                            }
+                        }
+                    }
+                }
+
+                Text(stringResource(R.string.eq_profiles), style = Type.small)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = name,

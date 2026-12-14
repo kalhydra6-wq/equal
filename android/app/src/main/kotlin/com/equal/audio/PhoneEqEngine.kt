@@ -78,7 +78,7 @@ object PhoneEqEngine {
         private set
     var status by mutableStateOf("Not started")
         private set
-    /** FPlay-style bass boost, 0..1000, read back from the effect after every write. */
+    /** FPlay-style bass boost, 0..1000; the value written to the effect is saved locally. */
     var bassStrength by mutableStateOf(0)
         private set
 
@@ -139,12 +139,13 @@ object PhoneEqEngine {
     fun setBass(strength: Int) {
         val safe = strength.coerceIn(0, 1000)
         val booster = bass
+        // BassBoost exposes only a setter in the platform stubs, so remember the value we wrote.
         bassStrength = if (booster != null) {
             runCatching {
                 booster.enabled = safe > 0
                 if (safe > 0) booster.setStrength(safe.toShort())
-                booster.getStrength().toInt()
-            }.getOrDefault(safe)
+            }
+            safe
         } else safe
         if (this::prefs.isInitialized) runCatching { prefs.edit().putInt(KEY_BASS, bassStrength).apply() }
     }
@@ -164,8 +165,13 @@ object PhoneEqEngine {
 
     /** A starting curve, resampled onto the bands the phone actually reports and written through [setBand]. */
     fun applyPreset(kind: String) {
-        val shape = resample(CURVES[kind] ?: CURVES.getValue("FLAT"), bands.size.coerceAtLeast(1))
-        bands.forEachIndexed { i, band -> setBand(band, shape[i].toInt().coerceIn(band.minDb, band.maxDb)) }
+        applyShape((CURVES[kind] ?: CURVES.getValue("FLAT")).map { it.toInt() })
+    }
+
+    /** Apply any five-point shape (including a brand curve) to the phone's real bands. */
+    fun applyShape(shape: List<Int>) {
+        val resampled = resample(shape.map { it.toFloat() }, bands.size.coerceAtLeast(1))
+        bands.forEachIndexed { i, band -> setBand(band, resampled[i].toInt().coerceIn(band.minDb, band.maxDb)) }
     }
 
     /** Curves the person saved under a name, kept locally with their band levels. */

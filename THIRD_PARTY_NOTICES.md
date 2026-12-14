@@ -62,6 +62,8 @@ FPlay for Android, https://github.com/carlosrafaelgn/FPlayAndroid, is licensed u
 ("Simplified") License. The WCAG colour helpers in `android/core/src/main/kotlin/com/equal/core/ColorMath.kt`
 and the ID3v1/ID3v2 text reader in `.../AudioTags.kt` are adapted from its `util/ColorUtils.java` and
 `playback/MetadataExtractor.java`; the Settings bass boost follows its `playback/BassBoost.java`.
+The 300 brand starting curves in `android/core/src/main/kotlin/com/equal/core/BrandEq.kt` are Equal's own generic
+data, not copied from any brand, and are not measurements. Brand names are trademarks of their owners.
 
     Copyright (c) 2013-2014, Carlos Rafael Gimenes das Neves
     All rights reserved.

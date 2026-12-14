@@ -368,6 +368,8 @@
     <string name="eq_load">LOAD</string>
     <string name="eq_delete">DELETE</string>
     <string name="eq_bass_boost">Bass boost</string>
+    <string name="eq_brand_title">Brand starting curves (300)</string>
+    <string name="eq_brand_note">Generic tonal starting points, not measurements of any product. Brand names belong to their owners.</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>
