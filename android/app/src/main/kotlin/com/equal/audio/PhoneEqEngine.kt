@@ -1,6 +1,7 @@
 package com.equal.audio
 
 import android.content.Context
+import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ object PhoneEqEngine {
     private const val GLOBAL_SESSION = 0
     private const val PREFS = "phone_eq"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_BASS = "bass"
     private const val KEY_PROFILES = "profiles"
 
     /** Five-point starting curves in dB, interpolated onto whatever bands the phone actually reports. */
@@ -67,6 +69,7 @@ object PhoneEqEngine {
     }
 
     private var eq: Equalizer? = null
+    private var bass: BassBoost? = null
     private lateinit var prefs: android.content.SharedPreferences
 
     var bands by mutableStateOf<List<PhoneEqBand>>(emptyList())
@@ -75,14 +78,21 @@ object PhoneEqEngine {
         private set
     var status by mutableStateOf("Not started")
         private set
+    /** FPlay-style bass boost, 0..1000, read back from the effect after every write. */
+    var bassStrength by mutableStateOf(0)
+        private set
 
     /** Called once from the Application so the Settings screen can open without a delay. */
     fun init(context: Context) {
         if (this::prefs.isInitialized) return
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = prefs.getBoolean(KEY_ENABLED, false)
+        bassStrength = prefs.getInt(KEY_BASS, 0).coerceIn(0, 1000)
         val created = ensure()
-        if (created) setActive(enabled)
+        if (created) {
+            setActive(enabled)
+            setBass(bassStrength)
+        }
     }
 
     /** Create the effect and read its real bands. Tries a higher priority when another app owns the engine. */
@@ -100,6 +110,7 @@ object PhoneEqEngine {
             return false
         }
         eq = created
+        bass = runCatching { BassBoost(0, GLOBAL_SESSION) }.getOrNull()
         val range = created.bandLevelRange
         val min = range[0].toInt() / 100
         val max = range[1].toInt() / 100
@@ -122,6 +133,20 @@ object PhoneEqEngine {
         enabled = on
         if (ensure()) runCatching { eq?.enabled = on }
         if (this::prefs.isInitialized) runCatching { prefs.edit().putBoolean(KEY_ENABLED, on).apply() }
+    }
+
+    /** FPlay's bass boost: 0 closes the effect, higher values are written and read back. */
+    fun setBass(strength: Int) {
+        val safe = strength.coerceIn(0, 1000)
+        val booster = bass
+        bassStrength = if (booster != null) {
+            runCatching {
+                booster.enabled = safe > 0
+                if (safe > 0) booster.setStrength(safe.toShort())
+                booster.strength.toInt()
+            }.getOrDefault(safe)
+        } else safe
+        if (this::prefs.isInitialized) runCatching { prefs.edit().putInt(KEY_BASS, bassStrength).apply() }
     }
 
     /** One real band: the slider writes to the device and the value is read back before it is saved. */

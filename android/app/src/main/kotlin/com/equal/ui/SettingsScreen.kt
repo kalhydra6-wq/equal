@@ -29,11 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.equal.R
 import com.equal.audio.PhoneEqEngine
 import com.equal.core.Band
+import com.equal.core.ColorMath
 import com.equal.core.Dsp
 import com.equal.core.FilterType
 import com.equal.core.ShelfForm
@@ -57,7 +59,9 @@ fun SettingsScreen(onClose: () -> Unit) {
         }
         Dsp.responseDb(bands, ShelfForm.SLOPE)
     }
-    val accent = pal.accent
+    // FPlay's WCAG contrast rule: a curve must stay readable even when the accent is a light colour.
+    val bg = pal.surface.toArgb()
+    val accent = if (ColorMath.contrastRatio(pal.accent.toArgb(), bg) < 3.0) pal.text else pal.accent
     val grid = pal.grid
 
     MaterialTheme {
@@ -72,6 +76,13 @@ fun SettingsScreen(onClose: () -> Unit) {
                     Text(stringResource(R.string.eq_master), style = Type.segment, modifier = Modifier.weight(1f))
                     Switch(checked = engine.enabled, onCheckedChange = { engine.setActive(it) })
                 }
+
+                Text(stringResource(R.string.eq_bass_boost), style = Type.small)
+                Slider(
+                    value = engine.bassStrength.toFloat(),
+                    valueRange = 0f..1000f,
+                    onValueChange = { engine.setBass(it.toInt()) },
+                )
 
                 // Frequency response, 20 Hz (left) to 20 kHz (right); the centre line is 0 dB.
                 Canvas(Modifier.fillMaxWidth().height(120.dp).background(pal.surface)) {

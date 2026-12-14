@@ -367,6 +367,7 @@
     <string name="eq_save">SAVE</string>
     <string name="eq_load">LOAD</string>
     <string name="eq_delete">DELETE</string>
+    <string name="eq_bass_boost">Bass boost</string>
     <string name="library_restore_backup">RESTORE FROM BACKUP</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">DRAG TO REORDER</string>
