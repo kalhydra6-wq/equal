@@ -78,6 +78,7 @@ class PhoneAudioEngine {
             val level = (band.gainDb * 100).toInt().coerceIn(min, max)
             safe("band $index") { eq.setBandLevel(index, level.toShort()) }
         }
+        if (!eq.enabled) setEnabled(true)
         refresh()
     }
 
@@ -91,7 +92,11 @@ class PhoneAudioEngine {
     }
 
     /** One slider on the phone EQ screen: [index] is from [bandFrequencies], [level] is in the device's own millibels. */
-    fun setBand(index: Short, level: Short) = safe("band $index") { equalizer?.setBandLevel(index, level) }
+    /** Writing a band means the person wants to hear it: enable the effect before writing. */
+    fun setBand(index: Short, level: Short) {
+        if (equalizer?.enabled != true) setEnabled(true)
+        safe("band $index") { equalizer?.setBandLevel(index, level) }
+    }
 
     fun setBass(strength: Short) = safe("bass") { bass?.setStrength(strength) }
     fun setVirtualizer(strength: Short) = safe("virtualizer") { virtualizer?.setStrength(strength) }
