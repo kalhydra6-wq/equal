@@ -153,6 +153,10 @@ object PhoneEqEngine {
     /** One real band: the slider writes to the device and the value is read back before it is saved. */
     fun setBand(band: PhoneEqBand, levelDb: Int) {
         if (!ensure()) return
+        // A curve or a slider means the person wants to hear it: switch the effect on first.
+        // Previously the effect stayed disabled until the separate master switch was tapped, so
+        // brand curves were written to the device but had no audible result.
+        if (!enabled) setActive(true)
         val safe = levelDb.coerceIn(band.minDb, band.maxDb)
         val index = band.index
         val written = runCatching {
