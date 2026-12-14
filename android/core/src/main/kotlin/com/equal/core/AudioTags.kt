@@ -21,7 +21,7 @@ object AudioTags {
     private val LATIN1: Charset = Charset.forName("ISO-8859-1")
 
     fun read(bytes: ByteArray): TrackTags {
-        val v2 = if (bytes.size >= 10 && bytes[0].toInt() == 0x49 && bytes[1].toInt() == 0x44 && bytes[2].toInt() == 0x54)
+        val v2 = if (bytes.size >= 10 && bytes[0].toInt() == 0x49 && bytes[1].toInt() == 0x44 && bytes[2].toInt() == 0x33)
             readId3v2(bytes) else TrackTags()
         val v1 = if (bytes.size >= 128) readId3v1(bytes.copyOfRange(bytes.size - 128, bytes.size)) else TrackTags()
         return TrackTags(
