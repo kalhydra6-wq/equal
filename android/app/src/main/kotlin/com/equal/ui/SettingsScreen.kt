@@ -129,6 +129,12 @@ fun SettingsScreen(onClose: () -> Unit) {
                     valueRange = 0f..1000f,
                     onValueChange = { engine.setBass(it.toInt()) },
                 )
+                Text(stringResource(R.string.eq_surround), style = Type.small)
+                Slider(
+                    value = engine.surroundStrength.toFloat(),
+                    valueRange = 0f..1000f,
+                    onValueChange = { engine.setSurround(it.toInt()) },
+                )
 
                 Text(stringResource(R.string.eq_player_title), style = Type.small)
                 Text(stringResource(R.string.eq_player_hint), style = MaterialTheme.typography.bodySmall)

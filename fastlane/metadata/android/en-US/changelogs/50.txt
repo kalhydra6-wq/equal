@@ -1,0 +1,1 @@
+Settings EQ now attaches to the in-app player's audio session so curves are audible. Added 1500 brand starting curves with version choices, bass boost, surround sound, a response graph and saved curves.

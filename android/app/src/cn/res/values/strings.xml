@@ -369,6 +369,7 @@
     <string name="eq_load">载入</string>
     <string name="eq_delete">删除</string>
     <string name="eq_bass_boost">低音增强</string>
+    <string name="eq_surround">环绕声</string>
     <string name="eq_brand_title">品牌起始曲线（1500 条）</string>
     <string name="eq_brand_note">这些是通用音调起点，并非任何产品的实测曲线。品牌名称归各自所有者所有。</string>
     <string name="eq_player_title">带 EQ 播放</string>

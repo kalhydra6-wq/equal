@@ -3,6 +3,7 @@ package com.equal.audio
 import android.content.Context
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
+import android.media.audiofx.Virtualizer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -30,6 +31,7 @@ object PhoneEqEngine {
     private const val PREFS = "phone_eq"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_BASS = "bass"
+    private const val KEY_SURROUND = "surround"
     private const val KEY_PROFILES = "profiles"
 
     /** Five-point starting curves in dB, interpolated onto whatever bands the phone actually reports. */
@@ -70,6 +72,7 @@ object PhoneEqEngine {
 
     private var eq: Equalizer? = null
     private var bass: BassBoost? = null
+    private var virtualizer: Virtualizer? = null
     /** 0 is the global mix (unreliable on many phones); a player session makes the effect audible in that player. */
     private var sessionId: Int = 0
     private lateinit var prefs: android.content.SharedPreferences
@@ -83,6 +86,9 @@ object PhoneEqEngine {
     /** FPlay-style bass boost, 0..1000; the value written to the effect is saved locally. */
     var bassStrength by mutableStateOf(0)
         private set
+    /** Surround / virtualizer strength, 0..1000, written to the same audio session. */
+    var surroundStrength by mutableStateOf(0)
+        private set
 
     /** Called once from the Application so the Settings screen can open without a delay. */
     fun init(context: Context) {
@@ -90,10 +96,12 @@ object PhoneEqEngine {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         enabled = prefs.getBoolean(KEY_ENABLED, false)
         bassStrength = prefs.getInt(KEY_BASS, 0).coerceIn(0, 1000)
+        surroundStrength = prefs.getInt(KEY_SURROUND, 0).coerceIn(0, 1000)
         val created = ensure()
         if (created) {
             setActive(enabled)
             setBass(bassStrength)
+            setSurround(surroundStrength)
         }
     }
 
@@ -113,6 +121,7 @@ object PhoneEqEngine {
         }
         eq = created
         bass = runCatching { BassBoost(0, sessionId) }.getOrNull()
+        virtualizer = runCatching { Virtualizer(0, sessionId) }.getOrNull()
         val range = created.bandLevelRange
         val min = range[0].toInt() / 100
         val max = range[1].toInt() / 100
@@ -140,8 +149,10 @@ object PhoneEqEngine {
         if (session <= 0 || session == sessionId) return
         runCatching { eq?.release() }
         runCatching { bass?.release() }
+        runCatching { virtualizer?.release() }
         eq = null
         bass = null
+        virtualizer = null
         sessionId = session
         if (ensure()) {
             bands.forEach { band ->
@@ -149,6 +160,7 @@ object PhoneEqEngine {
             }
             setActive(enabled)
             setBass(bassStrength)
+            setSurround(surroundStrength)
         }
     }
 
@@ -156,7 +168,11 @@ object PhoneEqEngine {
     /** Named `setActive` because the delegated `enabled` property already owns the JVM setter `setEnabled`. */
     fun setActive(on: Boolean) {
         enabled = on
-        if (ensure()) runCatching { eq?.enabled = on }
+        if (ensure()) {
+            runCatching { eq?.enabled = on }
+            runCatching { bass?.enabled = on && bassStrength > 0 }
+            runCatching { virtualizer?.enabled = on && surroundStrength > 0 }
+        }
         if (this::prefs.isInitialized) runCatching { prefs.edit().putBoolean(KEY_ENABLED, on).apply() }
     }
 
@@ -173,6 +189,20 @@ object PhoneEqEngine {
             safe
         } else safe
         if (this::prefs.isInitialized) runCatching { prefs.edit().putInt(KEY_BASS, bassStrength).apply() }
+    }
+
+    /** Surround / virtualizer: 0 closes the effect. Written to the same session as the EQ. */
+    fun setSurround(strength: Int) {
+        val safe = strength.coerceIn(0, 1000)
+        val effect = virtualizer
+        surroundStrength = if (effect != null) {
+            runCatching {
+                effect.enabled = enabled && safe > 0
+                if (safe > 0) effect.setStrength(safe.toShort())
+            }
+            safe
+        } else safe
+        if (this::prefs.isInitialized) runCatching { prefs.edit().putInt(KEY_SURROUND, surroundStrength).apply() }
     }
 
     /** One real band: the slider writes to the device and the value is read back before it is saved. */
