@@ -70,6 +70,8 @@ object PhoneEqEngine {
 
     private var eq: Equalizer? = null
     private var bass: BassBoost? = null
+    /** 0 is the global mix (unreliable on many phones); a player session makes the effect audible in that player. */
+    private var sessionId: Int = 0
     private lateinit var prefs: android.content.SharedPreferences
 
     var bands by mutableStateOf<List<PhoneEqBand>>(emptyList())
@@ -101,7 +103,7 @@ object PhoneEqEngine {
         if (existing != null) return true
         var created: Equalizer? = null
         for (priority in listOf(0, 10)) {
-            val attempt = runCatching { Equalizer(priority, GLOBAL_SESSION) }.getOrNull() ?: continue
+            val attempt = runCatching { Equalizer(priority, sessionId) }.getOrNull() ?: continue
             if (attempt.hasControl()) { created = attempt; break }
             created = created ?: attempt
         }
@@ -110,7 +112,7 @@ object PhoneEqEngine {
             return false
         }
         eq = created
-        bass = runCatching { BassBoost(0, GLOBAL_SESSION) }.getOrNull()
+        bass = runCatching { BassBoost(0, sessionId) }.getOrNull()
         val range = created.bandLevelRange
         val min = range[0].toInt() / 100
         val max = range[1].toInt() / 100
@@ -123,8 +125,31 @@ object PhoneEqEngine {
             }
             PhoneEqBand(index.toShort(), hz, min, max, level)
         }
-        status = "${bands.size} bands · $min..$max dB · ${if (created.hasControl()) "controls the engine" else "shared engine"}"
+        status = "${bands.size} bands · $min..$max dB · ${if (sessionId != 0) "player session $sessionId" else if (created.hasControl()) "controls the engine" else "shared engine"}"
         return true
+    }
+
+    /** The session the EQ is currently attached to (0 = global mix). */
+    fun attachedSession(): Int = sessionId
+
+    /**
+     * Attach to the in-app player's audio session. A global effect on session 0 is silently ignored by most
+     * modern phones; the same effect attached to a real AudioTrack session changes that playback audibly.
+     */
+    fun attach(session: Int) {
+        if (session <= 0 || session == sessionId) return
+        runCatching { eq?.release() }
+        runCatching { bass?.release() }
+        eq = null
+        bass = null
+        sessionId = session
+        if (ensure()) {
+            bands.forEach { band ->
+                runCatching { eq?.setBandLevel(band.index, (band.levelDb * 100).toShort()) }
+            }
+            setActive(enabled)
+            setBass(bassStrength)
+        }
     }
 
     /** Master switch. The saved value is restored on the next launch. */

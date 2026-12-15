@@ -245,4 +245,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.compose)
+    // The Settings EQ attaches to this player's audio session, where the effect is guaranteed to apply.
+    implementation(libs.media3.exoplayer)
 }

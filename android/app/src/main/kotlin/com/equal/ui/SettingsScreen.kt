@@ -1,6 +1,9 @@
 package com.equal.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -20,12 +23,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -40,20 +45,58 @@ import com.equal.core.ColorMath
 import com.equal.core.Dsp
 import com.equal.core.FilterType
 import com.equal.core.ShelfForm
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 
 /**
  * Settings with a working phone equalizer: the bands, their frequencies and their ranges are read from the phone,
  * every slider writes to the effect and reads the value back, and the levels survive a restart. The curve is drawn
  * from the same RBJ response maths Equal uses for the DAC EQ. This path never touches a DAC.
  */
+@OptIn(UnstableApi::class)
 @Composable
 fun SettingsScreen(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
+    val context = LocalContext.current
     val engine = PhoneEqEngine
     var name by remember { mutableStateOf("") }
     var profiles by remember { mutableStateOf(engine.profiles()) }
     var brand by remember { mutableStateOf(BrandEqCatalog.brands.first()) }
-    val brandCurves = remember(brand) { BrandEqCatalog.forBrand(brand) }
+    var version by remember { mutableStateOf(BrandEqCatalog.versions.first()) }
+    val brandCurves = remember(brand, version) { BrandEqCatalog.forBrand(brand, version) }
+
+    // A global effect on session 0 is ignored on most phones. Playing through this ExoPlayer and attaching the
+    // same effect to its audio session makes the curve actually change the music.
+    val player = remember { ExoPlayer.Builder(context).build() }
+    var track by remember { mutableStateOf<String?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) {
+            track = uri.lastPathSegment ?: uri.toString()
+            player.setMediaItem(MediaItem.fromUri(uri))
+            player.prepare()
+            player.play()
+        }
+    }
+    DisposableEffect(Unit) {
+        val listener = object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                playing = player.isPlaying
+                if (events.contains(Player.EVENT_AUDIO_SESSION_ID)) {
+                    val id = player.audioSessionId
+                    if (id != C.AUDIO_SESSION_ID_UNSET) engine.attach(id)
+                }
+            }
+        }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
+    }
 
     // The device's peaking bands as Equal's display model, so the graph uses the same response maths as the EQ page.
     val response = remember(engine.bands) {
@@ -86,6 +129,18 @@ fun SettingsScreen(onClose: () -> Unit) {
                     valueRange = 0f..1000f,
                     onValueChange = { engine.setBass(it.toInt()) },
                 )
+
+                Text(stringResource(R.string.eq_player_title), style = Type.small)
+                Text(stringResource(R.string.eq_player_hint), style = MaterialTheme.typography.bodySmall)
+                Text(track ?: stringResource(R.string.eq_no_track), style = Type.small)
+                Text(stringResource(R.string.eq_attached, engine.attachedSession()), style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { picker.launch(arrayOf("audio/*")) }) {
+                        Text(stringResource(R.string.eq_open), color = pal.accent)
+                    }
+                    TextButton(onClick = { player.play() }) { Text(stringResource(R.string.eq_play), color = pal.accent) }
+                    TextButton(onClick = { player.pause() }) { Text(stringResource(R.string.eq_pause), color = pal.accent) }
+                }
 
                 // Frequency response, 20 Hz (left) to 20 kHz (right); the centre line is 0 dB.
                 Canvas(Modifier.fillMaxWidth().height(120.dp).background(pal.surface)) {
@@ -136,6 +191,15 @@ fun SettingsScreen(onClose: () -> Unit) {
                         item {
                             TextButton(onClick = { brand = b }) {
                                 Text(b, color = if (b == brand) pal.accent else pal.textDim, style = Type.segment)
+                            }
+                        }
+                    }
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BrandEqCatalog.versions.forEach { v ->
+                        item {
+                            TextButton(onClick = { version = v }) {
+                                Text(v, color = if (v == version) pal.accent else pal.textDim, style = Type.segment)
                             }
                         }
                     }

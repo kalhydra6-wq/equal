@@ -1,13 +1,13 @@
 package com.equal.core
 
 /**
- * A brand-based starting library for the phone EQ: 60 brands x 5 tonal variants = 300 curves.
+ * A brand-based starting library for the phone EQ: 60 brands x 5 versions x 5 tonal variants = 1500 curves.
  *
  * IMPORTANT: these are generic tonal starting points, NOT measurements of any product. Brand names are trademarks
  * of their owners and are used only to describe the direction the curve leans; Equal is not affiliated with any of
  * them. Every curve is five PEAK bands, so it also fits a five-band DAC, and gains stay within +/-12 dB.
  */
-data class BrandCurve(val brand: String, val name: String, val shape: List<Double>) {
+data class BrandCurve(val brand: String, val version: String, val name: String, val shape: List<Double>) {
     /** Parametric bands for Equal's own model (empty ids; the app assigns them when creating a profile). */
     fun bands(): List<Band> = shape.mapIndexed { i, gain ->
         Band("", FilterType.PEAK, Presets.frequencies[i], gain, 0.9)
@@ -34,6 +34,17 @@ object BrandEqCatalog {
         "Kiwi Ears 2 1 1 2 4", "Etymotic 1 0 2 3 3", "Campfire Audio 2 1 1 3 4", "64 Audio 2 1 2 3 2",
     )
 
+    /** Five version flavours per brand, each with a small tonal nudge of its own. */
+    private val VERSIONS = listOf(
+        "Standard" to listOf(0, 0, 0, 0, 0),
+        "Pro" to listOf(1, 0, 0, 0, 1),
+        "Lite" to listOf(-1, -1, 0, -1, -1),
+        "2024" to listOf(0, 0, 1, 1, 2),
+        "ANC" to listOf(1, 1, 2, -1, -2),
+    )
+
+    val versions: List<String> = VERSIONS.map { it.first }
+
     private data class Variant(val suffix: String, val offsets: List<Int>)
 
     private val VARIANTS = listOf(
@@ -53,17 +64,23 @@ object BrandEqCatalog {
     /** 60 brands, alphabetically, for the brand picker. */
     val brands: List<String> = SIGNATURES.map(::parse).map { it.first }.sorted()
 
-    /** All 300 curves. */
+    /** 60 brands x 5 versions x 5 variants = 1500 curves. */
     val all: List<BrandCurve> = SIGNATURES.flatMap { line ->
         val (brand, base) = parse(line)
-        VARIANTS.map { v ->
-            BrandCurve(
-                brand,
-                "$brand ${v.suffix}",
-                base.zip(v.offsets).map { (b, o) -> (b + o).coerceIn(-12, 12).toDouble() },
-            )
+        VERSIONS.flatMap { (version, versionOffsets) ->
+            VARIANTS.map { v ->
+                BrandCurve(
+                    brand,
+                    version,
+                    "$brand $version ${v.suffix}",
+                    base.zip(versionOffsets).zip(v.offsets).map { (bvo, vo) ->
+                        (bvo.first + bvo.second + vo).coerceIn(-12, 12).toDouble()
+                    },
+                )
+            }
         }
     }
 
-    fun forBrand(brand: String): List<BrandCurve> = all.filter { it.brand == brand }
+    fun forBrand(brand: String, version: String? = null): List<BrandCurve> =
+        all.filter { it.brand == brand && (version == null || it.version == version) }
 }

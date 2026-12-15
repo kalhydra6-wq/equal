@@ -369,8 +369,15 @@
     <string name="eq_load">载入</string>
     <string name="eq_delete">删除</string>
     <string name="eq_bass_boost">低音增强</string>
-    <string name="eq_brand_title">品牌起始曲线（300 条）</string>
+    <string name="eq_brand_title">品牌起始曲线（1500 条）</string>
     <string name="eq_brand_note">这些是通用音调起点，并非任何产品的实测曲线。品牌名称归各自所有者所有。</string>
+    <string name="eq_player_title">带 EQ 播放</string>
+    <string name="eq_player_hint">在这里打开歌曲：EQ 会连接到此播放器的音频会话，声音才会真正改变。多数手机不允许应用修改其他播放器的声音。</string>
+    <string name="eq_no_track">尚未打开音频</string>
+    <string name="eq_attached">EQ 会话：%1$d</string>
+    <string name="eq_open">打开音频</string>
+    <string name="eq_play">播放</string>
+    <string name="eq_pause">暂停</string>
     <string name="library_restore_backup">从备份恢复</string>
     <!-- Under the LIBRARY title while the profiles can be dragged -->
     <string name="library_drag_to_reorder">拖动以调整顺序</string>
