@@ -371,7 +371,7 @@
     <string name="eq_brand_title">Brand starting curves (1500)</string>
     <string name="eq_brand_note">Generic tonal starting points, not measurements of any product. Brand names belong to their owners.</string>
     <string name="eq_player_title">PLAY WITH EQ</string>
-    <string name="eq_player_hint">Open a song here: the EQ attaches to this player's audio session so the sound really changes. Most phones do not let an app change other players.</string>
+    <string name="eq_player_hint">Open a song here: the EQ attaches to this player\'s audio session so the sound really changes. Most phones do not let an app change other players.</string>
     <string name="eq_no_track">No track opened</string>
     <string name="eq_attached">EQ session: %1$d</string>
     <string name="eq_open">OPEN AUDIO</string>
